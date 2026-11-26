@@ -104,12 +104,14 @@
          ;; discover records the pair after a config change; it never prompts
          ;; because the collection is named and the directory exists.
          (system* "vdirsyncer" "discover")
-         (system* "vdirsyncer" "sync")
-         (let ((notyet (string-append home "/Projects/notyet/bin/notyet")))
+         (let ((synced? (zero? (status:exit-val (system* "vdirsyncer" "sync"))))
+               (notyet (string-append home "/Projects/notyet/bin/notyet")))
            (when (file-exists? notyet)
              ;; Unfinished to-dos and missed Fokus blocks move to today;
-             ;; carry syncs again only on a change.
-             (system* notyet "carry")
+             ;; carry syncs again only on a change.  Never carry after a failed
+             ;; sync: server-side changes not yet pulled would conflict.
+             (when synced?
+               (system* notyet "carry"))
              ;; Export even after a sync failure; local state is valid.
              (execl notyet "notyet" "export"))))))))
 
