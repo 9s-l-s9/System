@@ -37,6 +37,11 @@
 ;;   days of inactivity by default.  The transcripts are the only record of
 ;;   dictated prompts and are analysed later (speech feedback), so keep them
 ;;   for ten years.  Never 0: that disables transcripts altogether.
+;; - hooks.UserPromptSubmit: scripts/speech-practice-hook.scm hands the
+;;   model filler counts for dictated prompts and draws practice rounds
+;;   (rule "Sprechfeedback" in .agents/AGENTS.md).  It runs from the
+;;   checkout, like voice-dictate.scm; without the checkout or Guile the
+;;   command ends silently, so a prompt is never blocked.
 (define claude-settings
   (plain-file
    "claude-code-settings.json"
@@ -50,6 +55,19 @@
     \"commit\": \"\",
     \"pr\": \"\",
     \"sessionUrl\": false
+  },
+  \"hooks\": {
+    \"UserPromptSubmit\": [
+      {
+        \"hooks\": [
+          {
+            \"type\": \"command\",
+            \"command\": \"test -f $HOME/Projects/System/scripts/speech-practice-hook.scm && guile --no-auto-compile -s $HOME/Projects/System/scripts/speech-practice-hook.scm; exit 0\",
+            \"timeout\": 5
+          }
+        ]
+      }
+    ]
   }
 }
 "))
