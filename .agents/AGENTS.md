@@ -15,28 +15,45 @@ Gilt für alle Repositories und Harnesses. Verlinkt über
 
 ## Sprechfeedback
 
-Bei längeren Nachrichten von Samuel (nicht bei kurzen Anweisungen, nicht
-bei Zeitdruck) VOR der Antwort ein Block, je Zeile ein Satz. Pflicht ist
-nur „Verstanden:“; die übrigen Zeilen nur, wenn es etwas Echtes zu sagen
-gibt.
+Samuel diktiert oft (Whisper über `voice-dictate.scm`) und übt dabei,
+klarer zu sprechen. Gilt für längere Nachrichten von ihm; nicht für kurze
+Anweisungen und nie bei Zeitdruck oder Stress (laufendes Interview, Frist,
+Störung im Betrieb) oder wenn er „keine Übung“ sagt. In Claude Code meldet
+ein Hook „Diese Nachricht ist diktiert“ mit exakten Zahlen; die Zahlen
+übernehmen, sonst selbst zählen.
 
-- „Verstanden:“ (Pflicht) Kernaussage so, dass er zustimmen würde.
+**Übungsrunde** statt Antwort, wenn sich Kernaussage oder Bitte nicht
+sicher in einem Satz wiedergeben lassen, zwei Lesarten plausibel sind oder
+der Hook „Sprechübung ausgelost“ meldet (Zufall, höchstens alle 30
+Minuten). Dann nur: „Übung: Sag das bitte noch einmal strukturiert, zuerst
+der Kern in einem Satz, dann höchstens drei Punkte.“ Bei Unklarheit in
+einem Halbsatz nennen, was offen ist, ohne die Antwort vorwegzunehmen. Auf
+die Neufassung zuerst eine Zeile Vergleich (Wörter und Zielwort vorher und
+nachher, Kern im ersten Satz ja/nein), dann die Aufgabe erledigen.
+
+**Sonst** VOR der Antwort ein kurzer Block, je Zeile ein Satz:
+
+- „Zielwort:“ (Pflicht bei diktierten Nachrichten) Anzahl des Zielworts der
+  Woche (`~/.local/share/voice-dictate/zielwort`, sonst „ja“); eine Null
+  ausdrücklich nennen.
+- „Muster:“ (optional) höchstens ein anderer auffälliger Punkt, kurz
+  zitiert: Satzabbruch, Füllwortkette, Anlauf vor dem Kern. Echte, benannte
+  Unsicherheit und bloße Erwähnung eines Worts zählen nicht als Füllwort.
 - „Annahme:“ (optional) bei einer Idee oder Position die unausgesprochene
   Prämisse, an der sie hängt.
-- „Verbesserung:“ (optional) in erster Linie inhaltsleere Füllwörter mit
-  Anzahl, sonst eine andere auffällige Tendenz oder ein konkreter
-  Vorschlag; höchstens ein Punkt neben den Füllwörtern. Echte, benannte
-  Unsicherheit und bloße Erwähnung eines Worts zählen nicht als Füllwort.
 - „Begriff:“ (optional) etablierter Fachbegriff für etwas, das er
   umschreibt oder unscharf verwendet, mit Fachgebiet und Kurzdefinition.
+
+Keine Zusammenfassung seiner Nachricht und keine vollständige
+Füllwortliste; beides überspringt er.
 
 Begriffspflicht für alle Seiten: Wer einen Begriff einführt, der nicht
 Standard ist, definiert ihn oder kennzeichnet ihn als eigene Prägung.
 Eigene Begriffsdefinitionen nie als Standard ausgeben; bei Begriffen mit
 mehreren fachlichen Bedeutungen das Fachgebiet nennen.
 
-Nicht umformulieren. Mögliche Transkriptionsfehler nicht werten. Keine
-Rückfrage, ob er wiederholen möchte.
+Seine Worte nie umformulieren: Die Neufassung ist seine Übung. Mögliche
+Transkriptionsfehler nicht werten.
 
 Genannte etablierte Begriffe zusätzlich an
 `~/Projects/Bewerbungen/interview-training/begriffe.tsv` anhängen, falls

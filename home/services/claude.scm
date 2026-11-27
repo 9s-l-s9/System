@@ -33,11 +33,16 @@
 ;;   Claude-Session trailer cloud and Remote Control sessions add.  With
 ;;   this set the CLI never even asks the model to add attribution.  The
 ;;   commit-msg hook in services/git.scm is the backstop.
+;; - cleanupPeriodDays: Claude Code deletes session transcripts after 30
+;;   days of inactivity by default.  The transcripts are the only record of
+;;   dictated prompts and are analysed later (speech feedback), so keep them
+;;   for ten years.  Never 0: that disables transcripts altogether.
 (define claude-settings
   (plain-file
    "claude-code-settings.json"
    "{
   \"$schema\": \"https://json.schemastore.org/claude-code-settings.json\",
+  \"cleanupPeriodDays\": 3650,
   \"env\": {
     \"CLAUDE_CODE_SUBAGENT_MODEL\": \"sonnet\"
   },

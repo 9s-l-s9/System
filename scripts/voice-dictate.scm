@@ -8,11 +8,22 @@
 ;;;
 ;;; Minde: Print V. Notifications use notify-send, clipboard wl-copy,
 ;;; and typing wtype.
+;;;
+;;; Speech feedback: the notification shows the filler-word count of the
+;;; transcript, and every transcript is appended to
+;;; ~/.local/share/voice-dictate/transcripts.jsonl (mode 600).  That log is
+;;; the only reliable record of what was dictated rather than typed;
+;;; speech-practice-hook.scm and the Bewerbungen speech analysis read it.
+
+(add-to-load-path
+ (dirname (or (current-filename)
+              (string-append (getenv "HOME") "/Projects/System/scripts/voice-dictate.scm"))))
 
 (use-modules (ice-9 popen)
              (ice-9 rdelim)
              (ice-9 textual-ports)
-             (srfi srfi-13))
+             (srfi srfi-13)
+             (lib speech-fillers))
 
 ;; ── Configuration ──────────────────────────────────────────────────────────
 (define home (getenv "HOME"))
@@ -102,12 +113,15 @@
     (clean-transcript out)))
 
 (define (deliver text)
-  "Put TEXT on the clipboard, then type it into the focused window."
+  "Put TEXT on the clipboard, type it into the focused window, then log it
+and show the filler counts.  Feedback errors never block the dictation."
   (let ((p (open-pipe* OPEN_WRITE "wl-copy")))
     (display text p)
     (close-pipe p))
   (system* "wtype" "--" text)
-  (notify "✅ Eingefügt" text))
+  (false-if-exception (log-transcript! text))
+  (notify "✅ Eingefügt"
+          (string-append (or (false-if-exception (filler-summary text)) "") "\n\n" text)))
 
 (define (stop-and-transcribe pid)
   (false-if-exception (kill pid SIGINT))   ; let ffmpeg finalize the WAV
