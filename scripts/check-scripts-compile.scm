@@ -15,6 +15,7 @@
 (define optional-module-scripts
   '((("scripts/lib/minde-binary.scm"
       "scripts/minde-binary.scm"
+      "scripts/install-anylogic.scm"
       "scripts/test-minde-binary.scm"
       "scripts/test-git-hooks.scm"
       "scripts/test-privileged-scripts.scm")
