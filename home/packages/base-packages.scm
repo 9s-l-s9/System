@@ -256,7 +256,7 @@
 ;; GUI apps (desktop only)
 
 (define gui-app-packages
-  (list "steam" "inkscape" "gimp" "libreoffice"))
+  (list "inkscape" "gimp" "libreoffice"))
 
 ;; Browser / passwords
 

@@ -19,7 +19,6 @@
   #:use-module (services calendar)
   #:use-module (services bigme)
   #:use-module (services gallery-dl)
-  #:use-module (services steam)
   #:use-module (services xdg))
 
 (home-environment
@@ -47,6 +46,5 @@
           (calendar-services)
           (bigme-services)
           (gallery-dl-services)
-          (steam-services)
           (agent-launcher-services)
           (xdg-services))))

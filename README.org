@@ -97,3 +97,8 @@ without the script. Calendar sync still works without =notyet=, but text
 export and the calendar CLI require that checkout. The weekly gallery-dl
 backup reads its URL list from =~/.local/share/gallery-dl/backup-urls= (see
 =home/services/gallery-dl.scm=) and does nothing without it.
+
+Steam runs as the Flathub Flatpak, not from this configuration:
+=flatpak install --user flathub com.valvesoftware.Steam=. Its games, Proton
+prefixes and save games live under =~/.var/app/com.valvesoftware.Steam/=.
+Stronghold Legends and Europa Universalis IV run there without launch options.
