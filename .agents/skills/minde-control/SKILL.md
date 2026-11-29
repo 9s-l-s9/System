@@ -38,8 +38,6 @@ lands in whatever window is under the pointer.
 - `kill-current-window!` force-kills the client connection — for a browser
   that is **every** window of it. Close politely (`close-current-window!`)
   or not at all.
-- Captchas, logins needing the user's credentials, and 2FA prompts are the
-  user's to complete.
 
 ## Orientation
 
