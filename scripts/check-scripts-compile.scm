@@ -20,7 +20,8 @@
       "scripts/test-git-hooks.scm"
       "scripts/test-privileged-scripts.scm")
      . "guix/packages.scm")
-    (("scripts/mail-export.scm" "scripts/pw-mcp-gen-config.scm")
+    (("scripts/mail-export.scm" "scripts/pw-mcp-gen-config.scm"
+      "scripts/speech-practice-hook.scm")
      . "json.scm")))
 
 (define (missing-dependency? path)
