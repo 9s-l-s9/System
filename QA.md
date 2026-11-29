@@ -31,6 +31,7 @@ Files:
 - `scripts/test-git-hooks.scm`
 - `scripts/test-privileged-scripts.scm`
 - `scripts/test-mail-workflows.scm`
+- `scripts/test-attachment-check.scm`
 - `home/files/.config/emacs/tests/config-tests.el`
 - `home/files/.config/emacs/tests/ui-tests.el`
 - `.github/workflows/ci.yml`

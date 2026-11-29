@@ -96,6 +96,7 @@ qa-privileged-scripts:
 
 qa-mail:
 	guile --no-auto-compile scripts/test-mail-workflows.scm
+	guile --no-auto-compile scripts/test-attachment-check.scm
 
 qa-emacs:
 	emacs --batch -l home/files/.config/emacs/tests/config-tests.el
