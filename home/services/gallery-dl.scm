@@ -15,6 +15,9 @@
 ;;; The timer checks daily and runs once the last good run is a week old,
 ;;; so a laptop that was off on the day catches up.  Log:
 ;;; ~/.local/state/gallery-dl/backup.log.
+;;;
+;;; Paths avoid the characters Windows and exFAT forbid (`:' becomes `_'),
+;;; so the tree can be copied to the exFAT backup disk as it is.
 
 (define-module (services gallery-dl)
   #:use-module (gnu home services)
@@ -33,6 +36,7 @@
     \"base-directory\": \"~/Pictures/images\",
     \"archive\": \"~/Pictures/images/.gallery-dl-archive.sqlite3\",
     \"sleep-request\": 0.5,
+    \"path-restrict\": \"windows\",
     \"pinterest\": {
       \"directory\": [\"pinterest\", \"{board[name]|'_ohne-board'}\"],
       \"filename\": \"{id}_{num}.{extension}\",
