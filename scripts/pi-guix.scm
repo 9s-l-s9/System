@@ -127,10 +127,13 @@
           "export PATH=\"$RUNTIME_ROOT/bin:$NODE_ROOT/bin:$PI_PREFIX/bin:$PATH\"; "
           "export LD_LIBRARY_PATH=\"$GUIX_RPATH${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}\"; "
           ;; Use Pi's documented npm install command and refresh @latest each run.
+          ;; PI_GUIX_NO_UPDATE=1 skips the refresh (about 20 s) when Pi is
+          ;; already installed, for scripts that start Pi many times.
+          "if [ -n \"${PI_GUIX_NO_UPDATE:-}\" ] && [ -x \"$PI_PREFIX/bin/pi\" ]; then :; else "
           "npm install -g --prefix \"$PI_PREFIX\" --cache \"$HOME/.cache/agent-npm\""
           " --ignore-scripts @earendil-works/pi-coding-agent@latest"
           " || { [ -x \"$PI_PREFIX/bin/pi\" ] || exit 1;"
-          " printf '%s\\n' 'pi-guix: update failed; starting installed Pi.' >&2; }; "
+          " printf '%s\\n' 'pi-guix: update failed; starting installed Pi.' >&2; }; fi; "
           "exec \"$PI_PREFIX/bin/pi\" \"$@\"")
          "pi-guix")
    pi-args))
