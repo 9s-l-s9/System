@@ -94,4 +94,6 @@ see =home/services/mail.scm= and =home/lib/mail-identity.scm=. Bigme's local
 Python tools are legacy, unversioned files under =~/.local/share/bigme/=;
 restore them from the working device if needed. Its timer skips machines
 without the script. Calendar sync still works without =notyet=, but text
-export and the calendar CLI require that checkout.
+export and the calendar CLI require that checkout. The weekly gallery-dl
+backup reads its URL list from =~/.local/share/gallery-dl/backup-urls= (see
+=home/services/gallery-dl.scm=) and does nothing without it.

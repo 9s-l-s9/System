@@ -18,6 +18,7 @@
   #:use-module (services mail)
   #:use-module (services calendar)
   #:use-module (services bigme)
+  #:use-module (services gallery-dl)
   #:use-module (services steam)
   #:use-module (services xdg))
 
@@ -45,6 +46,7 @@
           (mail-services)
           (calendar-services)
           (bigme-services)
+          (gallery-dl-services)
           (steam-services)
           (agent-launcher-services)
           (xdg-services))))
