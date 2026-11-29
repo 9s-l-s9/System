@@ -85,6 +85,7 @@ Package dependencies still use `require'; only our settings are re-evaluated."
 (sls-load-module 'helpful-conf)
 (sls-load-module 'eat-conf)
 (sls-load-module 'notmuch-conf)
+(sls-load-module 'anki-conf)     ; review and edit Anki cards without the desktop app
 
 ;; ── Org ───────────────────────────────────────────────────────────────────────
 ;; (sls-load-module 'org-conf)

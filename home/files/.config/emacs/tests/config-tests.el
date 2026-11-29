@@ -301,4 +301,62 @@
             (should (equal (buffer-string) "1\n"))))
       (delete-directory directory t))))
 
+;; Anki: the note editor must hand fields back exactly as it received them,
+;; and a line break typed into a simple field becomes a <br>.
+(ert-deftest sls-anki-note-editor-roundtrip ()
+  (let ((fields '(("Front" "one<br>two") ("Back" "<p>generated\nhtml</p>") ("Extra" ""))))
+    (with-temp-buffer
+      (sls-anki--note-insert fields '("a" "b::c"))
+      (should (string-match-p "^== Back (HTML) ==$" (buffer-string)))
+      (should (equal (sls-anki--note-parse) (cons fields '("a" "b::c"))))
+      (goto-char (point-min))
+      (search-forward "two")
+      (insert "\nthree")
+      (should (equal (cadr (assoc "Front" (car (sls-anki--note-parse))))
+                     "one<br>two<br>three")))))
+
+(ert-deftest sls-anki-is-reachable-and-read-only-views-use-motion ()
+  (should (eq (keymap-lookup sls-apps-map "k") #'sls-anki))
+  (dolist (mode '(sls-anki-decks-mode sls-anki-review-mode sls-anki-notes-mode))
+    (should (eq (alist-get mode meow-mode-state-list) 'motion)))
+  (should (file-readable-p sls-anki-bridge-script))
+  ;; Ratings are on the Neo/Bone home row; digits are on a layer there.
+  (cl-loop for key in '("n" "s" "g" "e")
+           for command in '(sls-anki-review-again sls-anki-review-hard
+                            sls-anki-review-good sls-anki-review-easy)
+           do (should (eq (keymap-lookup sls-anki-review-mode-map key) command)))
+  ;; Reloading must replace the keys, not keep the first definition.
+  (keymap-set sls-anki-review-mode-map "z" #'ignore)
+  (sls-load-module 'anki-conf)
+  (should-not (keymap-lookup sls-anki-review-mode-map "z"))
+  (should (eq (keymap-parent sls-anki-review-mode-map) special-mode-map))
+  ;; None of them may hide behind a key Meow motion takes for itself.
+  (dolist (key '("j" "k" "l" "r"))
+    (should-not (keymap-lookup sls-anki-review-mode-map key))))
+
+;; Formulas inside a sentence are written as text; what needs two dimensions
+;; must be refused so that the bridge typesets it as an image instead.
+(ert-deftest sls-anki-inline-formulas-become-text ()
+  (skip-unless (executable-find "python3"))
+  (let ((convert
+         (lambda (tex)
+           (with-temp-buffer
+             (call-process "python3" nil t nil "-I" "-B" "-c"
+                           (concat "import sys, importlib.util as u\n"
+                                   "s = u.spec_from_file_location('textmath', sys.argv[1])\n"
+                                   "m = u.module_from_spec(s); s.loader.exec_module(m)\n"
+                                   "print(m.tex_to_html(sys.argv[2]))")
+                           (expand-file-name "textmath.py"
+                                             (file-name-directory sls-anki-bridge-script))
+                           tex)
+             (string-trim (buffer-string))))))
+    (should (equal (funcall convert "{\\widetilde{x}}_{i}")
+                   "<span class=\"tm\"><i>x\u0303</i><sub><i>i</i></sub></span>"))
+    (should (equal (funcall convert "\\nu = 1,\\ldots,n")
+                   "<span class=\"tm\"><i>ν</i>\u00a0=\u00a01,\u202f…,\u202f<i>n</i></span>"))
+    (should (equal (funcall convert "\\frac{a}{b+1}")
+                   "<span class=\"tm\"><i>a</i>/(<i>b</i>\u00a0+\u00a01)</span>"))
+    (should (equal (funcall convert "\\begin{cases} a \\\\ b \\end{cases}") "None"))
+    (should (equal (funcall convert "\\binom{n}{k}") "None"))))
+
 (ert-run-tests-batch-and-exit)

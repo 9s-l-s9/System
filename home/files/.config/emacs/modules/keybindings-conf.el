@@ -17,6 +17,7 @@
   "i" #'ibuffer
   "a" #'gptel
   "e" #'eca
+  "k" #'sls-anki                ; flashcards (Karten): review, add, edit
   "n" #'valsi)
 (fset 'sls-apps-map sls-apps-map)
 
@@ -40,7 +41,8 @@
   (dolist (mode '(special-mode help-mode helpful-mode Info-mode
                   dired-mode ibuffer-mode bookmark-bmenu-mode
                   notmuch-hello-mode notmuch-search-mode notmuch-show-mode
-                  notmuch-tree-mode magit-mode pdf-view-mode compilation-mode))
+                  notmuch-tree-mode magit-mode pdf-view-mode compilation-mode
+                  sls-anki-decks-mode sls-anki-review-mode sls-anki-notes-mode))
     (setf (alist-get mode meow-mode-state-list) 'motion))
   (dolist (mode '(message-mode notmuch-message-mode eca-chat-mode eat-mode))
     (setf (alist-get mode meow-mode-state-list) 'normal))

@@ -69,6 +69,39 @@ Emacs side windows. =which-key= is built into the configured Emacs version.
 Package-specific behavior belongs in its module; every key definition belongs
 in =keybindings-conf.el=.
 
+** Anki
+
+=SPC o k= opens the deck list of the local Anki collection; the desktop app is
+not needed and must be closed meanwhile. =anki-conf.el= talks to
+=anki/anki-bridge.py=, which runs on the Python bundled with Guix's =anki-bin=
+and uses Anki's own library, so scheduling, undo and sync are Anki's and the
+phone stays in step through AnkiWeb. It syncs in the background when the deck
+list is opened, when a review is left and when the deck list is quit, and once
+more after ten idle minutes; single answers are not synced one by one. A key
+pressed while a sync is running waits for it ("finishing the sync…").
+
+| Where   | Key             | Action                                       |
+|---------+-----------------+----------------------------------------------|
+| Decks   | =RET=           | review the deck at point                     |
+|         | =a= =f= =s=     | add notes, find notes, sync                  |
+|         | =q=             | sync, release the collection, close          |
+| Review  | =RET=           | show the answer; then rate Gut               |
+|         | =n= =s= =g= =e= | Nochmal, Schwer, Gut, Einfach (also =1=…=4=) |
+|         | =TAB=, =RET=    | jump to a folded section and open it         |
+|         | =c= =u=         | edit (correct) the note, undo                |
+|         | =b= =x=         | bury, suspend                                |
+| Note    | =C-c C-c=       | save (when adding: save and start the next)  |
+|         | =C-c C-k=       | discard                                      |
+
+The rating keys are the initials of Anki's German buttons and lie on the
+home row of Neo/Bone, where the digits sit on a layer.
+
+A note is edited as text, one ~== Field ==~ section per field holding Anki's
+HTML; a line break is a =<br>=. Formulas (=\(…\)=, =\[…\]=) are typeset by Typst
+with the =mitex= package and cached in =~/.cache/anki-emacs/=; the first use
+downloads =mitex= once. =sls-anki-math-scale= sets their size. The AnkiWeb
+login is the one stored by the desktop app.
+
 ** Checking and applying
 
 From the repository root:
