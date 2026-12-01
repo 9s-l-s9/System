@@ -44,7 +44,9 @@ fields as `notyet show`), rebuilt after every sync — fine for `rg`.
 `notyet types` lists them: **Gespräch** (interview/call, reminder 1 day
 before), **Frist** (deadline, all-day, reminder 2 days before), **Fokus**
 (work block, 2 h), **Uni** (thesis/supervisor), **Nachhaken** (follow-up,
-e-mail reminder at the time), **Privat**. Always give `--type`; the type is
+e-mail reminder at the time), **Vorschlag** (slot offered to someone but not
+confirmed, no reminder; once a slot is fixed, turn it into a Gespräch and
+remove the other offered slots), **Privat**. Always give `--type`; the type is
 stored as a Mailfence tag and picks the colour.
 
 ## Changing

@@ -88,6 +88,8 @@
         (about . "Thesis, supervisor, presentation"))
        ("Nachhaken" (color . "orange") (duration . "15m") (reminder . "start")
         (about . "Follow-up: e-mail reminder at the time; note the mail's Message-ID"))
+       ("Vorschlag" (color . "grey") (duration . "1h")
+        (about . "Slot offered but not confirmed, no reminder; title \"Vorschlag: Firma/Person (Art)\"; remove the rest once a slot is fixed"))
        ("Privat" (color . "pink") (about . "Private")))))))
 
 (define calendar-sync-program
