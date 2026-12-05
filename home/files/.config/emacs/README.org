@@ -90,6 +90,7 @@ pressed while a sync is running waits for it ("finishing the sync…").
 |         | =TAB=, =RET=    | jump to a folded section and open it         |
 |         | =c= =u=         | edit (correct) the note, undo                |
 |         | =b= =x=         | bury, suspend                                |
+|         | =a= =o= =w=     | flag red (drop), orange (reword), clear      |
 | Note    | =C-c C-c=       | save (when adding: save and start the next)  |
 |         | =C-c C-k=       | discard                                      |
 

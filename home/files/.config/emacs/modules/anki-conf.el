@@ -529,6 +529,9 @@ left edge and is centred as a whole, with its display formulas centred."
   "x" #'sls-anki-review-suspend
   "-" #'sls-anki-review-bury
   "@" #'sls-anki-review-suspend
+  "a" #'sls-anki-review-flag-red
+  "o" #'sls-anki-review-flag-orange
+  "w" #'sls-anki-review-flag-clear
   "q" #'sls-anki-review-quit)
 
 (define-derived-mode sls-anki-review-mode special-mode "Anki-Review"
@@ -652,6 +655,28 @@ The counter of the queue the current card comes from is bold."
   "Suspend the card."
   (interactive)
   (sls-anki--card-action "suspend"))
+
+(defun sls-anki--flag (flag label)
+  "Set FLAG on the card on screen without leaving it.
+The Zettelkasten reads the flags as verdicts about a question."
+  (unless (alist-get 'card sls-anki--card) (user-error "No card"))
+  (sls-anki--request "flag" :card (alist-get 'card sls-anki--card) :flag flag)
+  (message "Anki: %s" label))
+
+(defun sls-anki-review-flag-red ()
+  "Flag the card red: the question should be dropped."
+  (interactive)
+  (sls-anki--flag 1 "rote Flagge, aussortieren"))
+
+(defun sls-anki-review-flag-orange ()
+  "Flag the card orange: the question should be reworded."
+  (interactive)
+  (sls-anki--flag 2 "orange Flagge, umformulieren"))
+
+(defun sls-anki-review-flag-clear ()
+  "Remove the flag of the card."
+  (interactive)
+  (sls-anki--flag 0 "Flagge entfernt"))
 
 (defun sls-anki-review-edit ()
   "Edit the note of the card on screen."

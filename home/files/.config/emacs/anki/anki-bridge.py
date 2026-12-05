@@ -286,6 +286,16 @@ def cmd_card_action(req):
     return {}
 
 
+def cmd_flag(req):
+    """Set or clear (0) the flag of a card; the card stays current."""
+    c = collection()
+    flag = int(req["flag"])
+    if not 0 <= flag <= 7:
+        raise RuntimeError("flag out of range")
+    c.set_user_flag_for_cards(flag, [int(req["card"])])
+    return {"flag": flag}
+
+
 def note_dict(c, note):
     cards = note.cards()
     return {"note": note.id, "model": note.note_type()["name"], "tags": note.tags,
