@@ -1,12 +1,6 @@
 ---
 name: mail
-description: >
-  Read the user's mail from the local plain-text mirror (~/Mail/text), find
-  threads, and create reply drafts in Mailfence via scripts/mail-draft.scm —
-  never send. Use when the user says "check mail", "neue Mails?", "Postfach",
-  points to a mail instead of pasting it, or asks for a reply to be drafted.
-  If the current project has its own mail workflow skill, follow it for
-  bookkeeping; this skill covers the mechanics.
+description: Read Samuel’s local mail mirror and prepare Mailfence reply drafts. Use the project’s own mail workflow for its bookkeeping.
 ---
 
 # Mail
@@ -17,14 +11,7 @@ The setup lives in this repo: `home/services/mail.scm` (mbsync, notmuch,
 msmtp, sync timer), `scripts/mail-export.scm` (text export),
 `scripts/mail-draft.scm` (drafts). Change behaviour there, not in a project.
 
-**Never send mail.** No msmtp, no SMTP, no IMAP writes except the Drafts
-folder: new drafts through `mail-draft.scm`, removing your own superseded
-drafts (see below), and moving real mail out of spam (see "Moving mail out
-of spam"). The user reviews and sends every draft.
-Only exception: the user explicitly says to send one specific draft. Then use
-`scripts/mail-send.scm` (dry run first, then `--confirm`), never msmtp
-directly; it files the copy in Sent Items, which Mailfence does not do for
-SMTP. The permission covers that one draft only.
+Prepare drafts for Samuel to review and send. When Samuel explicitly asks to send a specific draft, use `scripts/mail-send.scm` with its dry run and `--confirm`. It files the sent copy and preserves reply headers. Authorization covers that draft only. Use only the documented workflows for mailbox changes. Direct SMTP/msmtp is outside these workflows. The sections below specify when to replace a draft or recover genuine mail from spam.
 
 ## Where mail lives
 
