@@ -29,11 +29,7 @@ Each line ends with `[DATE/slug]`, a readable reference; use it as
 `ref:DATE/slug` (prefix is enough) in the next command. Never use UIDs or
 file names.
 
-Terms (AND by default; `or`, `not`, `-x`, parentheses): words (case and
-umlauts ignored), `title:` `loc:` `desc:` `with:` `organizer:` `tag:`
-`type:`, `date:today` `date:2026-11` `date:mo..fr` `date:today..+7d`
-`date:this-week` `date:past`, `is:allday` `is:invite` `is:recurring`
-`has:reminder`. Full list: `notyet help`.
+Use `notyet help` for the complete search grammar. Search by date and tag together to narrow a result.
 
 Without notyet: `~/Calendar/text/agenda.txt` (next 60 days) and
 `~/Calendar/text/<YYYY>/<date>_<time>_<slug>.txt` (one file per event, same
@@ -86,9 +82,9 @@ Rules:
 8. A **Nachhaken** event names something the user still has to do (send a
    reply, ask again after a set silence). Waiting for someone else ("Antwort
    da?", "Zugang angekommen?") is no event: an answer shows up in the mail
-   check anyway. When the user has done the task (the mail is in Sent),
-   delete the event; before a day starts, check that day's Nachhaken events
-   against `Sent Items` and drop the ones already done.
+   check anyway. When checking the day's Nachhaken events, compare with
+   `Sent Items`. Report completed reminders; remove one on Samuel's
+   explicit request under rule 4.
 9. **On-site appointments get generous travel blocks** (online ones none):
    with every event at a physical location, also create `Anreise: …` before
    and `Rückreise: …` after it, type **Privat**. Assume the train from

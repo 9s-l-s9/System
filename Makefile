@@ -74,6 +74,7 @@ reconfigure-home: minde-ensure
 	$(GUIX_TM) home --load-path=home reconfigure $(GUIX_FETCH) home/$$USER-home-configuration.scm
 
 qa-ci: qa-guile-only qa-scripts
+	guile --no-auto-compile scripts/test-minde-bindings.scm
 
 qa: qa-ci qa-minde-binary qa-git-hooks qa-privileged-scripts qa-mail qa-emacs
 

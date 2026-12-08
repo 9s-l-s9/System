@@ -1,13 +1,6 @@
 ---
 name: minde-control
-description: >
-  Drive GUI applications on the user's live minde (Wayland compositor)
-  session through `mindectl eval`: list and focus windows, click, type,
-  paste, scroll, drop files, take screenshots, and verify each step. Use it
-  for web tasks that need the user's logins or an already open tab: the
-  user's browser is signed in, the Playwright browser is not. Also for file
-  dialogs and other desktop windows. Not for changing minde's configuration
-  or keybindings; those live in home/services/minde.scm.
+description: Control windows, file dialogs and signed-in browser tabs in Samuel’s live Wayland session with mindectl.
 ---
 
 # minde control
@@ -85,9 +78,7 @@ full-output captures. To read text from a page: Ctrl+A, Ctrl+C, then
 
 ## Working reliably
 
-- **One input per call, then verify.** Clients render a paste after ~1–2 s:
-  wait, screenshot, check. Never repeat a paste because an immediate
-  screenshot looked empty — the text ends up twice.
+- Check focus or the resulting screen when the next input depends on it. Paste once and allow the client to render before deciding whether it failed.
 - `wm-type` handles any character (it pastes what the layout can't type);
   for long text, set the clipboard and `wm-paste` instead.
 - Escape after typing closes autocomplete dropdowns that would shift the next

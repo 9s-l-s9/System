@@ -1,6 +1,6 @@
 /* design skill — style tokens
  * Research-paper / typeset technical document.
- * White page, near-black serif body, monospace identifiers,
+ * White page, near-black monospace body and identifiers,
  * black terminal blocks as the only chrome-dark surface,
  * hairline rules instead of shadows.
  *
@@ -25,7 +25,7 @@
 
   /* ── duotone imagery palette ──────────────────────────── */
   /* Used only inside imagery treatments — never chrome paint,
-     never buttons, never backgrounds. See SKILL.md § Imagery. */
+     never buttons, never backgrounds. See figures.md, Imagery. */
   --duotone-bg: #0a0a0a;
   --duotone-fg: #ff5a1f;         /* warm orange */
   --duotone-hi: #ffd24a;         /* yellow highlight for two-color halftones */

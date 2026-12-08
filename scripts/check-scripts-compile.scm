@@ -45,7 +45,7 @@
 (define (git-scm-files)
   (call-with-values
       (lambda ()
-        (run-lines "git" "ls-files" "--cached" "--others" "--exclude-standard"
+        (run-lines "git" "ls-files" "-z" "--cached" "--others" "--exclude-standard"
                    "scripts"))
     (lambda (code output)
       (unless (zero? code)
@@ -55,7 +55,7 @@
        (filter (lambda (path)
                  (and (string-suffix? ".scm" path)
                       (file-exists? path)))
-               (string-split (string-trim-right output) #\newline))))))
+               (string-split output #\nul))))))
 
 (define (guild-program)
   ;; Debian/Ubuntu install guild as guild-3.0 (guild only via alternatives).

@@ -1,6 +1,6 @@
 # Docling Experiment Note
 
-Last updated: 2026-06-14
+Experiment recorded 2026-06-14. For the current image and runtime settings see the [launcher](scripts/docling-parse) and [backend settings](backends.md).
 
 - Docker backend is the preferred path; local Guix/Python hit native-library friction.
 - Current image tag is `local/document-intelligence-docling:v11` so Docker rebuilds with the latest helper logging, batching support, and without baked `DOCLING_ARTIFACTS_PATH`.

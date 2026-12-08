@@ -56,7 +56,7 @@ def parse_args() -> argparse.Namespace:
         "--batch-pages",
         type=int,
         default=0,
-        help=argparse.SUPPRESS,
+        help="Container launcher only: convert a PDF in batches of this many pages.",
     )
     return parser.parse_args()
 

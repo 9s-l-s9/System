@@ -10,33 +10,15 @@
 (define allowed-suffixes
   '(".scm" ".org"))
 
-(define (read-lines port)
-  (let loop ((lines '()))
-    (let ((line (read-line port)))
-      (if (eof-object? line)
-          (reverse lines)
-          (loop (cons (string-trim-right line) lines))))))
-
-(define (run-git . args)
-  (let* ((port (apply open-pipe* OPEN_READ "git" args))
-         (lines (read-lines port))
-         (status (close-pipe port)))
-    (if (zero? status)
-        lines
-        (begin
-          (format (current-error-port)
-                  "check-guile-only: failed to run: git ~a~%"
-                  (string-join args " "))
-          (exit 1)))))
-
 (define (git-script-files)
-  "Tracked script files."
-  (run-git "ls-files" "scripts"))
-
-(define (git-untracked-script-files)
-  "Untracked, non-ignored script files (so a stray .sh is caught before
-commit, not just after)."
-  (run-git "ls-files" "--others" "--exclude-standard" "scripts"))
+  "Tracked and non-ignored untracked paths, exactly as they appear on disk."
+  (let* ((port (open-pipe* OPEN_READ "git" "ls-files" "-z" "--cached" "--others"
+                          "--exclude-standard" "--" "scripts"))
+         (paths (read-string port))
+         (status (close-pipe port)))
+    (unless (zero? status)
+      (error "check-guile-only: git ls-files failed" status))
+    (delete "" (string-split paths #\nul))))
 
 (define (allowed-script-file? path)
   (any (lambda (suffix) (string-suffix? suffix path))
@@ -45,8 +27,7 @@ commit, not just after)."
 (define (main)
   (let ((violations (filter (lambda (path)
                               (not (allowed-script-file? path)))
-                            (append (git-script-files)
-                                    (git-untracked-script-files)))))
+                            (git-script-files))))
     (if (null? violations)
         (begin
           (format #t "Guile-only script policy check passed.~%")

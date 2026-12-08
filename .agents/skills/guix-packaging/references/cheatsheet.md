@@ -26,7 +26,7 @@
 |---|---|
 | Tarball/zip URL (url-fetch) | `guix download URL` |
 | Git checkout (git-fetch) | `guix hash -rx /path/to/checkout` |
-| Learn hash by failing | put 52 zeros, run `guix build -f`, copy "expected" |
+| Learn hash by failing | put 52 zeros, run `guix build -f`, verify the fetched source and copy its reported actual hash |
 
 The base32 sha256 placeholder is 52 chars:
 `0000000000000000000000000000000000000000000000000000`
@@ -37,7 +37,7 @@ The base32 sha256 placeholder is 52 chars:
 | Build | `guix build -f file.scm` |
 | Keep failed build tree | `guix build -f file.scm --keep-failed` |
 | Try in shell | `guix shell -f file.scm -- COMMAND` |
-| Install | `guix install -f file.scm` |
+| Install | `guix package -f file.scm` |
 | Lint | `guix lint -f file.scm` |
 | Refresh font cache | `fc-cache -f` (or log out/in) |
 
@@ -64,6 +64,6 @@ The base32 sha256 placeholder is 52 chars:
 
 ## Sandbox notes (claude-guix)
 - Relaunch with packaging tools:
-  `claude-guix -m .agents/skills/guix-packaging/manifest.scm`
+  `claude-guix --sandbox -m .agents/skills/guix-packaging/manifest.scm`
 - Daemon socket: `/var/guix/daemon-socket/socket` (exposed by `--nesting`).
-- Everything needs `--network`; the launcher already passes it.
+- Container builds that fetch substitutes or sources need network and daemon access. A host Guix shell uses the host daemon.

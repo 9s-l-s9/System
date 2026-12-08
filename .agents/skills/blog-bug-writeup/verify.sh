@@ -11,7 +11,7 @@ set -eu
 
 topic=${1:?"usage: verify.sh <topic>  (skeleton/guides/<topic>.skr, no extension)"}
 repo=~/Projects/CyberspaceSource
-page="/tmp/pages/guides/$topic.html"
+page="build/guides/$topic.html"
 
 cd "$repo"
 [ -f "skeleton/guides/$topic.skr" ] || {
@@ -29,7 +29,7 @@ echo "-- title --"
 grep -o '<title>[^<]*</title>' "$page" || { echo "error: no page title found" >&2; exit 1; }
 
 echo "-- linked from guides index --"
-grep -q "$topic" /tmp/pages/guides/index.html && echo "yes" || {
+grep -Fq "href=\"/guides/$topic.html\"" build/guides/index.html && echo "yes" || {
     echo "error: $topic not linked from guides/index.html" >&2
     exit 1
 }

@@ -1,6 +1,6 @@
 # Design Skill — Iteration Learnings
 
-This file is a staging area for design discoveries that aren't yet in `SKILL.md`. It captures *what we know works*, *what we tried and rejected*, and *what is still unresolved*. Once an item is settled, it gets folded into `SKILL.md` and (if needed) the assets.
+Historical iteration notes. For the current design use [SKILL.md](SKILL.md) and its linked assets.
 
 Last updated: 2026.06.21.
 
