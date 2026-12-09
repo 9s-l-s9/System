@@ -23,5 +23,6 @@
 (test-equal "summary line with German decimal comma"
   "9 Wörter, 4 Füllwörter (44,4 je 100), Zielwort „ja“ 2×; am häufigsten ja 2, also 1, schon 1"
   (filler-summary "Ja, also ich glaube, das ist ja schon gut."))
-(test-end "speech-fillers")
-(exit (zero? (test-runner-fail-count (test-runner-current))))
+(let ((runner (test-runner-current)))
+  (test-end "speech-fillers")
+  (exit (zero? (test-runner-fail-count runner))))

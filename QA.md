@@ -40,7 +40,7 @@ Files:
 Current targets:
 
 - `make qa-ci`
-  Checks the Guile-only `scripts/` policy and compiles scripts with `-Wunbound-variable -Warity-mismatch -Wformat`, failing on warnings. Checks the personal minde Print prefix, key specifications and menu descriptions directly from the service definition. Runs in GitHub Actions without starting the compositor.
+  Checks the Guile-only `scripts/` policy and compiles scripts with `-Wunbound-variable -Warity-mismatch -Wformat`, failing on warnings. Checks the personal minde Print prefix, key specifications and menu descriptions directly from the service definition. Exercises speech filler and target-word counting. Runs in GitHub Actions without starting the compositor.
 - `make qa`
   Runs `qa-ci`, `qa-minde-binary` (Minde binary verification & trust tests), `qa-git-hooks` (installed Git dispatchers in temporary repositories), `qa-privileged-scripts` (immutable helpers and sudoers), `qa-mail` (isolated Maildirs with fake SMTP/IMAP programs), and `qa-emacs` (Emacs configuration and UI ERT suites).
 - `make qa-guile-only`
