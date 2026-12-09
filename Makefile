@@ -75,6 +75,7 @@ reconfigure-home: minde-ensure
 
 qa-ci: qa-guile-only qa-scripts
 	guile --no-auto-compile scripts/test-minde-bindings.scm
+	guile --no-auto-compile scripts/test-speech-fillers.scm
 
 qa: qa-ci qa-minde-binary qa-git-hooks qa-privileged-scripts qa-mail qa-emacs
 
