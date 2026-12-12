@@ -1,5 +1,13 @@
 # Globale Agenten-Anweisungen
 
+## Git
+
+Für jeden Commit in allen Repositories den Skill `git` verwenden, auch
+wenn das Committen nur der letzte Schritt einer anderen Aufgabe ist.
+Commit-Nachrichten nach den GNU Coding Standards mit aussagekräftigem
+Betreff und ChangeLog-Einträgen schreiben. Den Skill auch für Branches,
+Merges, Pull Requests und Issues heranziehen.
+
 ## Aufgaben festhalten
 
 Konkrete zukünftige Aufgaben, Fristen, zugesagte Antworten und Nachfassaktionen
