@@ -12,6 +12,7 @@ reconfigure:
 	$(MAKE) sudo-warm
 	$(MAKE) pull
 	$(MAKE) sudo-warm minde-update
+	$(MAKE) trail-update
 	$(MAKE) reconfigure-system
 	$(MAKE) reconfigure-home
 	$(MAKE) minde-commit-lock
@@ -32,6 +33,10 @@ minde-commit-lock:
 # Refresh the sudo timestamp (also after a long pull, where it may expire).
 sudo-warm:
 	sudo -v
+
+.PHONY: trail-update
+trail-update:
+	TRAIL_UPDATE=$(TRAIL_UPDATE) guix repl -q -- scripts/trail-update.scm
 
 # Newest successful guix-binary run on main, imported when ahead of the lock.
 minde-update:

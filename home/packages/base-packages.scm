@@ -8,6 +8,7 @@
   #:use-module (packages font-ia-writer)
   #:use-module (packages font-space-mono)
   #:use-module (packages modus-buffer-theme)
+  #:use-module (packages trail)
   #:use-module (packages typst-preview)
   #:use-module (packages whisper)
   #:use-module (packages zen)
@@ -190,15 +191,15 @@
 (define emacs-package-for-next for-emacs-next)
 
 ;; Custom packages missing from upstream Guix (package objects, not specs).
-;; emacs-modus-buffer-theme is #f on machines without the owner's personal
-;; sibling emacs-buffer-theme checkout (see packages/modus-buffer-theme.scm);
-;; filter it out rather than including a #f in the package list.
+;; The optional modus-buffer-theme checkout yields #f
+;; when missing. Trail already builds against the runtime emacs-next-pgtk.
 (define custom-home-packages
   (filter identity
           (list anki-bin
                 (for-emacs-next emacs-eca)
                 (and emacs-modus-buffer-theme
                      (for-emacs-next emacs-modus-buffer-theme))
+                emacs-trail
                 (for-emacs-next emacs-typst-preview)
                 (for-emacs-next emacs-whisper)
                 font-ia-writer

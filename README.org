@@ -65,6 +65,18 @@ development is available with =MINDE_BUILD_LOCAL=1=.
 Keep the Minde checkout at =~/Projects/minde=: the Home configuration still
 loads the separate Shikane package recipe from its =guix-channel/= directory.
 
+** Emacs cursor trail
+
+=make reconfigure= checks for a successful [[https://github.com/9s-l-s9/trailing-cursor-emacs/actions/workflows/check.yml][Trail build]] on =main=.
+It builds the candidate locally against the pinned =emacs-next-pgtk=
+and updates =home/packages/trail-lock.scm= only after the tests pass.
+Commit that file to share the revision with other machines.
+Use =TRAIL_UPDATE=0= to skip the lookup or =make trail-update= to run it
+separately.  =make reconfigure-home= uses the existing pin.
+
+Trail starts with the first graphical Wayland frame.  Toggle it with
+=M-x trail-mode=.  No local source checkout is required.
+
 ** Reconfigure individually
 
 #+begin_src sh

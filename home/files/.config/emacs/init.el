@@ -23,6 +23,7 @@ Package dependencies still use `require'; only our settings are re-evaluated."
 
 ;; ── UI ────────────────────────────────────────────────────────────────────────
 (sls-load-module 'general-ui-conf)
+(sls-load-module 'trail-conf)
 (sls-load-module 'modus-buffer-theme-conf)
 (sls-load-module 'modeline-conf)
 
