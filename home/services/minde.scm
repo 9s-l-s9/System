@@ -86,6 +86,9 @@ name = \"laptop-only\"
 ;; minde's portable defaults assume no terminal, brightness or audio
 ;; programs: Return opens the run prompt and the media keys are unbound.
 ;; These launchers therefore live here.
+(when (and (defined? 'share-frame!) (defined? 'stop-sharing!))
+  (bind-prefix-key! \"Z\" share-frame! \"Frame zur Freigabe anbieten\")
+  (bind-prefix-key! \"Y\" stop-sharing! \"Bildschirmfreigabe beenden\"))
 (bind-prefix-key! \"Return\" (lambda () (wm-spawn \"foot\")) \"terminal\")
 ;; Dedicated hardware keys, not modifier chords, so they stay global.
 (bind-key! '() \"XF86MonBrightnessUp\"
@@ -382,6 +385,13 @@ name = \"laptop-only\"
                    home-xdg-configuration-files-service-type
                    `(("minde/init.scm" ,personal-init)
                      ("minde/config.scm" ,personal-config)
+                     ("xdg-desktop-portal-wlr/minde"
+                      ,(plain-file "minde-screencast.ini"
+                                   "[screencast]
+chooser_type=dmenu
+chooser_cmd=fuzzel --dmenu --only-match --no-run-if-empty --prompt 'Freigabe > '
+max_fps=30
+"))
                      ("shikane/config.toml" ,shikane-config)))
    (simple-service 'minde-environment
                    home-environment-variables-service-type
