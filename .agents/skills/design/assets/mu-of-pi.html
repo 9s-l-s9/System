@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="de" class="paper">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Die Summe der halben Flächen</title>
+<link rel="stylesheet" href="reading.css">
+<style>
+  svg { display: block; width: min(100%, 28rem); margin: .6rem auto 1rem }
+  rect { stroke: black; stroke-width: 1; vector-effect: non-scaling-stroke }
+  text { text-anchor: middle; dominant-baseline: central; font-size: 22px }
+  @media (max-width: 420px) { text { font-size: 30px } }
+</style>
+<body>
+<header>
+  <i>Wie viel bleibt nach zehn Schnitten übrig?</i>
+  <h1>Die geometrische Reihe als Folge halbierter Flächen</h1>
+  <nav aria-label="Abschnitte">
+    <a href="#versuch">Fläche teilen</a>
+    <a href="#beweis">Beweis</a>
+  </nav>
+  <dl class="results">
+    <div><dt>Erster Anteil</dt><dd>1/2</dd></div>
+    <div><dt>Rest nach <i>n</i> Schnitten</dt><dd>1/2<sup><i>n</i></sup></dd></div>
+    <div><dt>Grenzwert der Summe</dt><dd>1</dd></div>
+  </dl>
+</header>
+<main>
+  <div class="abstract prose">
+    <h2>Kurzfassung</h2>
+    <p>Wir teilen ein Rechteck in zwei gleiche Teile, färben eine Hälfte ein und wiederholen den Schritt mit der weißen Fläche. Aus dem verbleibenden Stück lässt sich die Summe aller gefärbten Teile direkt ablesen.</p>
+  </div>
+  <section id="versuch">
+    <h2>Das Rechteck teilen</h2>
+    <figure>
+      <div class="frame">
+        <svg viewBox="-1 -1 514 258" role="img" aria-labelledby="picture">
+          <title id="picture">Das weiße Rechteck rechts unten ist der Rest.</title>
+          <rect width="512" height="256" fill="white"/>
+          <g id="parts" fill="#dbe4ff">
+            <rect width="256" height="256"/><rect x="256" width="256" height="128"/>
+            <rect x="256" y="128" width="128" height="128"/>
+          </g>
+          <g><text x="128" y="128">1/2</text><text x="384" y="64">1/4</text><text x="320" y="192">1/8</text></g>
+        </svg>
+        <label for="cuts" hidden>Anzahl der Schnitte</label>
+        <input id="cuts" type="range" min="3" max="10" value="3" hidden>
+        <output for="cuts">3 Schnitte · gefärbt 7/8 · Rest 1/8</output>
+      </div>
+      <figcaption><b>Abb. 1</b> Jeder Schnitt halbiert den weißen Rest quer zur längeren Seite. Bei einem Quadrat verläuft der Schnitt waagerecht.</figcaption>
+    </figure>
+  </section>
+  <section id="beweis" class="prose">
+    <h2>Vom Rest zur Summe</h2>
+    <p>Die Fläche des ganzen Rechtecks sei 1. Mit jedem Schnitt halbiert sich der Rest. Nach <i>n</i> Schnitten beträgt er also 1/2<sup><i>n</i></sup>. Zieht man ihn vom Ganzen ab, erhält man die gefärbte Fläche.</p>
+    <p>Nach zehn Schnitten fehlen nur noch 1/1024. Da der Rest beliebig klein wird, strebt die Summe der gefärbten Flächen gegen 1.</p>
+  </section>
+</main>
+<script>
+  const cuts = document.querySelector('#cuts');
+  const parts = document.querySelector('#parts');
+  const result = document.querySelector('output');
+  cuts.addEventListener('input', () => {
+    const n = cuts.valueAsNumber;
+    let width = 512, height = 256;
+    parts.replaceChildren();
+    for (let i = 0; i < n; i++) {
+      const part = document.createElementNS(parts.namespaceURI, 'rect');
+      part.setAttribute('x', 512 - width);
+      part.setAttribute('y', 256 - height);
+      if (width > height) width /= 2;
+      else height /= 2;
+      part.setAttribute('width', width);
+      part.setAttribute('height', height);
+      parts.append(part);
+    }
+    const d = 2 ** n;
+    result.textContent = n + ' Schnitte · gefärbt ' + (d - 1) + '/' + d + ' · Rest 1/' + d;
+  });
+  cuts.hidden = cuts.labels[0].hidden = false;
+</script>
+</body>
+</html>

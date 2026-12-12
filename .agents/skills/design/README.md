@@ -1,5 +1,6 @@
-# Technical-manual design skill
+# Design skill
 
-[SKILL.md](SKILL.md) contains the activation policy, visual direction and links to the layout and figure references. [eval_queries.json](eval_queries.json) contains positive and negative discovery examples.
+[SKILL.md](SKILL.md) describes when to use each reference. [eval_queries.json](eval_queries.json) contains positive and negative discovery examples.
 
-Preview [the standalone document](assets/html-skeleton.html) for the page typography and [the figures](assets/accent-test.html) for plot treatments. The accent and dark-substrate HTML files in `assets/` are working samples.
+- [Cyberspace guide](assets/cyberspace.html) and [μ(π) research page](assets/mu-of-pi.html) share [serif styles](assets/reading.css). See [source notes](reading.md) for typography, layout and local fonts.
+- [Technical manual](assets/html-skeleton.html) and [figures](assets/accent-test.html) demonstrate the monospace layout and data graphics. The dark-substrate HTML files show alternative chart colors.

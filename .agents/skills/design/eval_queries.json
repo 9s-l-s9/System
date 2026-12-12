@@ -1,5 +1,21 @@
 [
   {
+    "query": "Setz die Anleitung so wie auf meiner Webseite Cyberspace mit einem aufklappbaren Testprotokoll.",
+    "should_trigger": true
+  },
+  {
+    "query": "Build an interactive paper page in the style of mu-of-pi.github.io.",
+    "should_trigger": true
+  },
+  {
+    "query": "Use the technical-manual style for this hardware reference sheet.",
+    "should_trigger": true
+  },
+  {
+    "query": "Repariere den Haunt-Build von Cyberspace, ohne das Layout zu ändern.",
+    "should_trigger": false
+  },
+  {
     "query": "Explore this codebase and create an architecture overview in a standalone HTML file.",
     "should_trigger": true
   },
