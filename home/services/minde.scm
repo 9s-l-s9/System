@@ -130,6 +130,11 @@ name = \"laptop-only\"
 (bind-prefix-key! \"M\"
   (lambda () (wm-spawn \"~/Projects/System/scripts/pair-ergo-mouse.scm\"))
   \"re-pair ERGO mouse\")
+;; WiZ lamp on/off over the LAN (scripts/licht.scm; more in the Eww
+;; actions pane).  Wake-up light and evening light run on raspberrypi4.
+(bind-prefix-key! \"w\"
+  (lambda () (wm-spawn \"~/Projects/System/scripts/licht.scm umschalten\"))
+  \"lamp on/off\")
 ;; Super-low-power toggle: min CPU freq, no turbo, half the cores off,
 ;; firmware low-power profile.  Run again to restore.  Needs the
 ;; NOPASSWD sudoers rule from systems/{X1,T450s}.scm for the system copy.
