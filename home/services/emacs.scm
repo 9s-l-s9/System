@@ -15,6 +15,10 @@
 ;; $XDG_RUNTIME_DIR/graphical-session.env at startup and pushes them into
 ;; the running daemon (see minde.scm); a later restart or respawn reads the
 ;; file here.
+;;
+;; Emacs prefers ~/.emacs.d over ~/.config/emacs whenever it exists, even
+;; empty, and a test run of `emacs -Q' can create it.  Name the directory so
+;; the daemon never starts without its configuration.
 (define (emacs-daemon-service)
   (simple-service
    'emacs-daemon
@@ -43,6 +47,9 @@
                                (list #$(file-append
                                         (specification->package "emacs-next-pgtk")
                                         "/bin/emacs")
+                                     (string-append "--init-directory="
+                                                    (getenv "HOME")
+                                                    "/.config/emacs")
                                      "--fg-daemon")
                                #:environment-variables
                                (append session (default-environment-variables)))
