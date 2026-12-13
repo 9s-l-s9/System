@@ -21,6 +21,15 @@ Gilt für alle Repositories und Harnesses. Verlinkt über
 `~/.codex/AGENTS.md`, `~/.pi/agent/AGENTS.md` und
 `~/.gemini/config/AGENTS.md`. Projektregeln stehen in den jeweiligen Repos.
 
+## CPU-Deckel für Agenten
+
+Agenten-Sessions laufen in der cgroup `/sys/fs/cgroup/agenten` mit einem
+CPU-Deckel (`scripts/agenten-drosseln.scm` im System-Repo), damit die Lüfter
+ruhig bleiben. Den Deckel nicht aufheben oder umgehen: keine Prozesse aus der
+cgroup schieben, `cpu.max` nicht ändern, Parallelität nicht hochdrehen, um die
+Drosselung auszugleichen. Langsamere Läufe sind gewollt. Nur Samuel hebt ihn
+auf (`agenten-drosseln.scm aus`).
+
 ## Sprechfeedback
 
 Samuel diktiert oft (Whisper über `voice-dictate.scm`) und übt dabei,
