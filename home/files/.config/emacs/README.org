@@ -47,6 +47,7 @@ leader and =j/k=; its own menu remains on =?=.
 | =SPC r=   | Recent files                            |
 | =SPC b=   | Bookmarks                               |
 | =SPC o i= | Buffers                                 |
+| =SPC o g= | Valsi agents of all projects            |
 | =SPC v b= | Choose any buffer for the sidebar       |
 | =SPC v p= | Put the current buffer in the sidebar   |
 | =SPC v o= | Move the panel buffer into the main area |

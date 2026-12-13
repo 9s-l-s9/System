@@ -345,6 +345,9 @@
     (should (eq (key-binding "K") #'valsi-agents-stop))
     (should (eq (key-binding "i") #'valsi-agents-preview))))
 
+(ert-deftest sls-ui-valsi-agents-open-from-the-apps-map ()
+  (should (eq (keymap-lookup sls-apps-map "g") #'valsi-agents)))
+
 (ert-deftest sls-ui-chat-and-git-adapters ()
   (require 'magit)
   (require 'gptel)

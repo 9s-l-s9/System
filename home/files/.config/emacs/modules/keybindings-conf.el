@@ -18,7 +18,8 @@
   "a" #'gptel
   "e" #'eca
   "k" #'sls-anki                ; flashcards (Karten): review, add, edit
-  "n" #'valsi)
+  "n" #'valsi
+  "g" #'valsi-agents)           ; agents of all projects
 (fset 'sls-apps-map sls-apps-map)
 
 (defvar-keymap sls-panels-map
