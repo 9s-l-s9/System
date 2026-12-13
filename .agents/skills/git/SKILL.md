@@ -5,6 +5,13 @@ description: Schreibe und prüfe jeden Git-Commit für Samuel im GNU-ChangeLog-S
 
 # Git für Samuel
 
+Denke bei jeder Git-Aufgabe wie ein Senior Software Engineer (L6) bei Google.
+Frage dich vor jedem Commit und jedem Branch: Wie würde diese Person die
+Änderung aufteilen, benennen und beschreiben, damit andere sie ohne Rückfragen
+prüfen, in einem Jahr noch verstehen und einzeln zurücknehmen können? Die
+Abschnitte unten führen das aus. Wo sie nichts sagen, gilt dieser Maßstab.
+Er betrifft die Qualität der Arbeit und erweitert nie den Auftrag.
+
 Den Umfang aus dem Auftrag ableiten. Ein Entwurf bleibt lokal. Beim Auftrag
 „committen“ lokal committen. Push, Veröffentlichung eines Issues oder Pull
 Requests und Integration in einen gemeinsamen Zielbranch jeweils nur im
@@ -26,11 +33,27 @@ beauftragten Umfang ausführen. Eine bereits erteilte Freigabe gilt weiter.
   isolieren. `git commit --only -- PFAD` nimmt den ganzen Arbeitsstand des
   Pfads und eignet sich nur für vollständig eigene Dateien.
 
+## Änderungen aufteilen
+
+- Vor dem ersten Commit den Gesamtdiff lesen und die Folge der Commits planen.
+  Nach dem Grund der Änderung trennen, nicht nach Dateien. Braucht der Betreff
+  ein „und“, sind es meist zwei Commits.
+- Jeden Commit so klein wie möglich und für sich vollständig halten. Tests und
+  Dokumentation gehören zur Änderung. Jeder Stand baut und besteht die Tests,
+  damit `git bisect` und `git revert` funktionieren.
+- Umbenennungen, Umbauten ohne neues Verhalten und Formatierung als eigene
+  Commits voranstellen. Danach folgt die Verhaltensänderung.
+- Einen Branch auf ein Thema und wenige Tage begrenzen. Unabhängige Themen
+  zweigen getrennt vom Zielbranch ab, abhängige bauen aufeinander auf. Große
+  Vorhaben in Schritten integrieren, die einzeln nutzbar oder noch
+  abgeschaltet sind.
+- Den eigenen Diff vor dem Commit wie ein fremdes Review lesen. Fehler in
+  unveröffentlichten Commits dort beheben, wo sie entstanden sind. Nebenbei
+  gefundene Probleme getrennt beheben oder melden.
+
 ## Jeden Commit nach GNU schreiben
 
 Grundlage sind die [GNU Coding Standards, Abschnitt 6.8](https://www.gnu.org/prep/standards/standards.html#Change-Logs).
-Ein Commit umfasst eine zusammengehörige, prüfbare Änderung samt zugehörigen
-Tests und Dokumentation. Trenne unabhängige Korrekturen und Umformatierungen.
 
 1. In der Projektsprache mit einem präzisen Satz im Imperativ beginnen.
    Einen passenden Bereich voranstellen, wenn das Projekt ihn verwendet.
