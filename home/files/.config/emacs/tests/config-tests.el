@@ -33,6 +33,42 @@
     (insert-file-contents file)
     (buffer-string)))
 
+(ert-deftest sls-eln-cache-drops-only-updated-packages ()
+  (sls-load-module 'eln-cache-conf)
+  (let* ((root (make-temp-file "sls-eln-test-" t))
+         (cache (expand-file-name "cache" root))
+         (site (expand-file-name "site-lisp" root))
+         (eln (lambda (name) (expand-file-name (concat name ".eln") cache))))
+    (unwind-protect
+        (cl-flet ((install (package version source)
+                    (let ((item (expand-file-name (concat "store/" version) root))
+                          (link (expand-file-name package site)))
+                      (make-directory item t)
+                      (write-region "" nil (expand-file-name source item) nil 'quiet)
+                      (make-symbolic-link item link t)))
+                  (compile-all ()
+                    (dolist (name '("foo" "bar" "own-1234abcd-5678abcd"))
+                      (write-region "" nil (funcall eln name) nil 'quiet)))
+                  (left ()
+                    (mapcar #'file-name-base (directory-files cache nil "\\.eln\\'"))))
+          (make-directory cache t)
+          (make-directory site t)
+          (install "foo-1.0" "foo-a" "foo.el")
+          (install "bar-2.0" "bar-a" "bar.el")
+          ;; Without a record, nothing in the cache can be trusted.
+          (compile-all)
+          (sls-eln-cache-prune cache site)
+          (should (equal (left) '("own-1234abcd-5678abcd")))
+          ;; Unchanged packages keep their native code.
+          (compile-all)
+          (should-not (sls-eln-cache-prune cache site))
+          ;; The same version from another store item is a different package.
+          (delete-file (expand-file-name "foo-1.0" site))
+          (install "foo-1.0" "foo-b" "foo.el")
+          (sls-eln-cache-prune cache site)
+          (should (equal (left) '("bar" "own-1234abcd-5678abcd"))))
+      (delete-directory root t))))
+
 (ert-deftest sls-python-save-writes-formatted-text ()
   (skip-unless (executable-find "ruff"))
   (sls-test-python-file "value=1\n"

@@ -23,6 +23,16 @@
 ;; Must be a literal in early-init for Emacs to honor it.
 (setq inhibit-startup-echo-area-message "samuel")
 
+;; Must run before any package is loaded, and before the cache's parent
+;; directory is changed below.
+(when (bound-and-true-p comp-native-version-dir)
+  (load (expand-file-name "modules/eln-cache-conf.el" user-emacs-directory) nil t)
+  (with-demoted-errors "Native code cache: %S"
+    (sls-eln-cache-prune
+     (expand-file-name (concat "eln-cache/" comp-native-version-dir)
+                       user-emacs-directory)
+     (expand-file-name "~/.guix-home/profile/share/emacs/site-lisp"))))
+
 ;; Relocate runtime files out of ~/.config/emacs/ early, before recentf,
 ;; savehist, url, etc. capture the original `user-emacs-directory'.
 (setq user-emacs-directory "~/.cache/emacs/")
