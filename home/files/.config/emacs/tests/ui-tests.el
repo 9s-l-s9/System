@@ -334,6 +334,17 @@
     (should (eq (key-binding "k") #'valsi-next))
     (should (eq (key-binding "?") #'valsi-menu))))
 
+(ert-deftest sls-ui-valsi-agents-keep-common-leader-and-directions ()
+  (require 'valsi-agents)
+  (with-temp-buffer
+    (valsi-agents-mode)
+    (meow-mode 1)
+    (should (eq (key-binding (kbd "SPC")) #'meow-keypad))
+    (should (eq (key-binding "j") #'valsi-agents-previous))
+    (should (eq (key-binding "k") #'valsi-agents-next))
+    (should (eq (key-binding "K") #'valsi-agents-stop))
+    (should (eq (key-binding "i") #'valsi-agents-preview))))
+
 (ert-deftest sls-ui-chat-and-git-adapters ()
   (require 'magit)
   (require 'gptel)

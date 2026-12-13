@@ -159,6 +159,15 @@
   (define-key valsi-browse-mode-map (kbd "l") #'meow-left)
   (define-key valsi-browse-mode-map (kbd "r") #'meow-right))
 
+;; The agents panel outranks Meow and puts stopping an agent on k and the
+;; preview on SPC.  Keep the shared directions and leader there as well.
+(with-eval-after-load 'valsi-agents
+  (define-key valsi-agents-mode-map (kbd "SPC") #'meow-keypad)
+  (define-key valsi-agents-mode-map (kbd "j") #'valsi-agents-previous)
+  (define-key valsi-agents-mode-map (kbd "k") #'valsi-agents-next)
+  (define-key valsi-agents-mode-map (kbd "K") #'valsi-agents-stop)
+  (define-key valsi-agents-mode-map (kbd "i") #'valsi-agents-preview))
+
 ;; notmuch views run in MOTION, whose l/r (left/right) mean nothing in a mail
 ;; list but hide notmuch's r (reply to sender) and l (filter results).  Hand
 ;; those back, and put notmuch's j (jump to saved search) and k (tag menu)
