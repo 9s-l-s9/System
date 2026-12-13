@@ -216,7 +216,29 @@
 (define-key minibuffer-local-map (kbd "M-A") #'marginalia-cycle)
 
 ;; `which-key' is part of Emacs 30+; it documents the existing leader maps.
+(defun sls-which-key-margins ()
+  "Indent the key list, which otherwise starts at the window edge."
+  (setq left-margin-width 1
+        right-margin-width 1))
+
+(defun sls-which-key-pad (&rest _)
+  "Add half a line above and below the key list before its window is fitted.
+Fitting ignores trailing whitespace, hence the zero-width space."
+  (with-current-buffer which-key--buffer
+    (goto-char (point-max))
+    (insert "\n" (propertize "\u200b" 'face '(:height 0.5)))
+    (goto-char (point-min))
+    (insert (propertize "\n" 'face '(:height 0.5)))
+    (goto-char (point-min))))
+
 (when (require 'which-key nil t)
+  (setq which-key-add-column-padding 3
+        which-key-side-window-max-height 0.4
+        ;; The default is decided at startup, when the daemon has no display,
+        ;; and then guesses the height from the number of lines.
+        which-key-allow-imprecise-window-fit nil)
+  (add-hook 'which-key-init-buffer-hook #'sls-which-key-margins)
+  (advice-add 'which-key--show-popup :before #'sls-which-key-pad)
   (which-key-mode 1))
 
 ;; ── python: REPL & pytest ───────────────────────────────────────────────────

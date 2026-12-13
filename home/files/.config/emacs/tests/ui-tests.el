@@ -334,6 +334,17 @@
     (should (eq (key-binding "k") #'valsi-next))
     (should (eq (key-binding "?") #'valsi-menu))))
 
+(ert-deftest sls-ui-key-list-keeps-clear-of-the-window-edges ()
+  (should-not which-key-allow-imprecise-window-fit)
+  (should (advice-member-p #'sls-which-key-pad 'which-key--show-popup))
+  (with-temp-buffer
+    (let ((which-key--buffer (current-buffer)))
+      (sls-which-key-margins)
+      (should (> left-margin-width 0))
+      (insert "a : first\nb : second")
+      (sls-which-key-pad)
+      (should (equal (buffer-string) "\na : first\nb : second\n\u200b")))))
+
 (ert-deftest sls-ui-valsi-agents-keep-common-leader-and-directions ()
   (require 'valsi-agents)
   (with-temp-buffer

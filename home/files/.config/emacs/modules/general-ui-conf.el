@@ -148,6 +148,9 @@
 
 ;; Line spacing
 (setq-default line-spacing 2)
+;; Size windows in pixels.  Rounding to whole lines ignores the spacing above
+;; and cuts off the last row of fitted windows such as the key list.
+(setq window-resize-pixelwise t)
 ;; Underline at descent position, not baseline
 (setq x-underline-at-descent-line t)
 
