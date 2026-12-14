@@ -13,6 +13,12 @@ Gilt für alle Repositories und Harnesses. Verlinkt über
 `~/.codex/AGENTS.md`, `~/.pi/agent/AGENTS.md` und
 `~/.gemini/config/AGENTS.md`. Projektregeln stehen in den jeweiligen Repos.
 
+## Keine Mittelpunkte
+
+Nie den Mittelpunkt „·“ (Interpunkt) als Trennzeichen verwenden: nicht in
+Antworten, nicht in Code, Webseiten, Commit-Nachrichten oder Dokumenten.
+Aufzählungen in einer Zeile mit Kommas trennen oder als Liste schreiben.
+
 ## Sprechfeedback
 
 Bei längeren Nachrichten von Samuel (nicht bei kurzen Anweisungen, nicht
