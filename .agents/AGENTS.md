@@ -57,3 +57,15 @@ machen ein Thema zuerst spannend: offene Fragen, ein überraschender Befund,
 warum es gerade jetzt zählt. Ziel ist, dass Samuel danach Lust hat, die
 Details selbst zu lernen; Vollständigkeit ist zweitrangig, Details stehen in
 Lernkarten oder Quellen.
+
+## Browser im Hintergrund
+
+Browser-Automatisierung (Playwright u. ä.) läuft unsichtbar, ohne Fenster in
+Samuels Vordergrund (Samuel, 08.12.2026). Das Playwright-MCP startet sichtbar
+(`headless: false`, nötig für Seiten mit Logins und Bot-Erkennung), und jeder
+Aufruf eines seiner Werkzeuge öffnet dieses Fenster. Für eigene Prüfungen
+daher das MCP nicht benutzen, sondern ein Node-Skript per Shell:
+`require(<~/.npm/_npx/*/node_modules/playwright-core>).chromium.launch({headless:
+true, executablePath: <chromium aus ~/.cache/pw-mcp-config.json>})`, am Ende
+`browser.close()`. Sichtbar nur, wenn die Aufgabe Samuels angemeldeten
+Browser braucht oder er es ausdrücklich will.
