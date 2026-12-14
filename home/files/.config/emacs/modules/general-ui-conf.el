@@ -38,9 +38,9 @@
 (setq hl-line-sticky-flag nil
       global-hl-line-sticky-flag nil)
 
-;; Theme — "Tafelgrün": chalk on a near-black blackboard green, after the
-;; Faber-Castell 9000 (lacquer green, gold stamping, steel ferrule).  A
-;; Nano-style hierarchy with one role per hue:
+;; Theme — "Tafelgrün": chalk on black, after the Faber-Castell 9000 (gold
+;; stamping, steel ferrule).  Its lacquer green remains only in the current
+;; line.  A Nano-style hierarchy with one role per hue:
 ;;   chalk   text, variables, constants      strong  definitions, headings (weight)
 ;;   yellow  keywords (structure)            orange  literals: strings, code, TODO
 ;;   steel   types, builtins                 graphite comments, docstrings
@@ -73,20 +73,20 @@
         (bg-removed   "#241414") (bg-removed-refine "#3a1c1c")
         (bg-changed   "#221d10") (bg-changed-refine "#332b14")
         (fg-added "#93a88b") (fg-removed "#d47b75") (fg-changed "#c3a77a")
-        ;; ── surfaces & structure: blackboard green ────────────
-        (bg-main      "#0c100d")   ; near-black with a green cast
-        (bg-dim       "#080b09")
+        ;; ── surfaces & structure: black ───────────────────────
+        (bg-main      "#000000")
+        (bg-dim       "#000000")
         (fg-main      "#dad4c4")   ; chalk
         (fg-dim       "#9b968a")   ; chalk dust
-        (bg-hl-line   "#141b15")   ; whisper-quiet current-line wash
+        (bg-hl-line   "#0d160f")   ; whisper-quiet green wash
         (bg-region    "#2a2a20")
         (fg-region    unspecified)
         (cursor       "#dad4c4")
         ;; hairline line numbers, muted active gutter
         (fg-line-number-inactive "#2e352e")
         (fg-line-number-active   "#9b968a")
-        (bg-line-number-inactive "#0c100d")
-        (bg-line-number-active   "#0c100d")
+        (bg-line-number-inactive "#000000")
+        (bg-line-number-active   "#000000")
         ;; quiet the mode-line border chrome
         (border-mode-line-active   "#dad4c4")
         (border-mode-line-inactive "#2a2a20")
@@ -148,6 +148,9 @@
 
 ;; Line spacing
 (setq-default line-spacing 2)
+;; Size windows in pixels.  Rounding to whole lines ignores the spacing above
+;; and cuts off the last row of fitted windows such as the key list.
+(setq window-resize-pixelwise t)
 ;; Underline at descent position, not baseline
 (setq x-underline-at-descent-line t)
 

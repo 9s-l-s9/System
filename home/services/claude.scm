@@ -33,11 +33,21 @@
 ;;   Claude-Session trailer cloud and Remote Control sessions add.  With
 ;;   this set the CLI never even asks the model to add attribution.  The
 ;;   commit-msg hook in services/git.scm is the backstop.
+;; - cleanupPeriodDays: Claude Code deletes session transcripts after 30
+;;   days of inactivity by default.  The transcripts are the only record of
+;;   dictated prompts and are analysed later (speech feedback), so keep them
+;;   for ten years.  Never 0: that disables transcripts altogether.
+;; - hooks.UserPromptSubmit: scripts/speech-practice-hook.scm hands the
+;;   model filler counts for dictated prompts and draws practice rounds
+;;   (rule "Sprechfeedback" in .agents/AGENTS.md).  It runs from the
+;;   checkout, like voice-dictate.scm; without the checkout or Guile the
+;;   command ends silently, so a prompt is never blocked.
 (define claude-settings
   (plain-file
    "claude-code-settings.json"
    "{
   \"$schema\": \"https://json.schemastore.org/claude-code-settings.json\",
+  \"cleanupPeriodDays\": 3650,
   \"env\": {
     \"CLAUDE_CODE_SUBAGENT_MODEL\": \"sonnet\"
   },
@@ -45,6 +55,19 @@
     \"commit\": \"\",
     \"pr\": \"\",
     \"sessionUrl\": false
+  },
+  \"hooks\": {
+    \"UserPromptSubmit\": [
+      {
+        \"hooks\": [
+          {
+            \"type\": \"command\",
+            \"command\": \"test -f $HOME/Projects/System/scripts/speech-practice-hook.scm && guile --no-auto-compile -s $HOME/Projects/System/scripts/speech-practice-hook.scm; exit 0\",
+            \"timeout\": 5
+          }
+        ]
+      }
+    ]
   }
 }
 "))

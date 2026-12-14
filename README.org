@@ -65,6 +65,18 @@ development is available with =MINDE_BUILD_LOCAL=1=.
 Keep the Minde checkout at =~/Projects/minde=: the Home configuration still
 loads the separate Shikane package recipe from its =guix-channel/= directory.
 
+** Emacs cursor trail
+
+=make reconfigure= checks for a successful [[https://github.com/9s-l-s9/trailing-cursor-emacs/actions/workflows/check.yml][Trail build]] on =main=.
+It builds the candidate locally against the pinned =emacs-next-pgtk=
+and updates =home/packages/trail-lock.scm= only after the tests pass.
+Commit that file to share the revision with other machines.
+Use =TRAIL_UPDATE=0= to skip the lookup or =make trail-update= to run it
+separately.  =make reconfigure-home= uses the existing pin.
+
+Trail starts with the first graphical Wayland frame.  Toggle it with
+=M-x trail-mode=.  No local source checkout is required.
+
 ** Reconfigure individually
 
 #+begin_src sh
@@ -94,4 +106,11 @@ see =home/services/mail.scm= and =home/lib/mail-identity.scm=. Bigme's local
 Python tools are legacy, unversioned files under =~/.local/share/bigme/=;
 restore them from the working device if needed. Its timer skips machines
 without the script. Calendar sync still works without =notyet=, but text
-export and the calendar CLI require that checkout.
+export and the calendar CLI require that checkout. The weekly gallery-dl
+backup reads its URL list from =~/.local/share/gallery-dl/backup-urls= (see
+=home/services/gallery-dl.scm=) and does nothing without it.
+
+Steam runs as the Flathub Flatpak, not from this configuration:
+=flatpak install --user flathub com.valvesoftware.Steam=. Its games, Proton
+prefixes and save games live under =~/.var/app/com.valvesoftware.Steam/=.
+Stronghold Legends and Europa Universalis IV run there without launch options.

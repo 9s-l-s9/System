@@ -2,6 +2,7 @@
   #:use-module (guix build-system trivial)
   #:use-module (guix gexp)
   #:use-module (guix packages)
+  #:use-module ((gnu packages linux) #:select (pipewire))
   #:use-module ((gnu packages video) #:select (ffmpeg))
   #:use-module ((zen-browser-bin) #:prefix binary-guix:)
   #:export (zen-browser-bin))
@@ -137,10 +138,15 @@
        ;; Gecko dlopens the system libavcodec for H.264/AAC; without it
        ;; only its bundled VP8/VP9/AV1 decoders exist and, with VP9 off,
        ;; most videos fail with a source loading error.
+       ;; The WebRTC screen capturer also loads libpipewire at runtime.
+       ;; Keep both dependencies local to Zen and avoid an empty path entry.
        (setenv "LD_LIBRARY_PATH"
                (let ((old (getenv "LD_LIBRARY_PATH"))
-                     (lib #$(file-append ffmpeg "/lib")))
-                 (if old (string-append lib ":" old) lib)))
+                     (libs (string-append #$(file-append ffmpeg "/lib") ":"
+                                          #$(file-append pipewire "/lib"))))
+                 (if (or (not old) (string-null? old))
+                     libs
+                     (string-append libs ":" old))))
        (when vaapi-driver
          (setenv "LIBVA_DRIVERS_PATH" system-dri)
          (setenv "LIBVA_DRIVER_NAME" vaapi-driver))

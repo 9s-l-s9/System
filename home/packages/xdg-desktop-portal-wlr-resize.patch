@@ -1,0 +1,252 @@
+Keep one capture deadline per stream across PipeWire renegotiation.
+Cancel outstanding ext frames before returning or replacing their buffers.
+Dispatch cancelled replies without blocking PipeWire.
+Resolve format pointers after the PipeWire builder has finished growing.
+Prefer the current DMA-BUF layout on resize if GBM can still allocate it.
+For xdg-desktop-portal-wlr 0.8.2 (MIT) with libwayland 1.24.
+
+--- a/src/core/main.c
++++ b/src/core/main.c
+@@ -250,7 +250,10 @@
+ 
+ 		if (pollfds[EVENT_LOOP_WAYLAND].revents & POLLIN) {
+ 			logprint(TRACE, "event-loop: got wayland event");
+-			ret = wl_display_dispatch(state.wl_display);
++			// A reply to a cancelled frame may be the only readable data.
++			// Never wait for another event here: PipeWire and the frame
++			// deadline are dispatched by this same thread.
++			ret = wl_display_dispatch_timeout(state.wl_display, &(struct timespec){0});
+ 			if (ret < 0) {
+ 				logprint(ERROR, "wl_display_dispatch failed: %s", strerror(errno));
+ 				goto error;
+--- a/include/ext_image_copy.h
++++ b/include/ext_image_copy.h
+@@ -4,6 +4,7 @@
+ #include "screencast_common.h"
+ 
+ void xdpw_ext_ic_frame_capture(struct xdpw_screencast_instance *cast);
++void xdpw_ext_ic_frame_cancel(struct xdpw_screencast_instance *cast);
+ int xdpw_ext_ic_session_init(struct xdpw_screencast_instance *cast);
+ void xdpw_ext_ic_session_close(struct xdpw_screencast_instance *cast);
+ 
+--- a/include/screencast_common.h
++++ b/include/screencast_common.h
+@@ -214,6 +214,7 @@
+ 
+ 	// fps limit
+ 	struct fps_limit_state fps_limit;
++	bool capture_scheduled;
+ };
+ 
+ struct xdpw_screencast_session_data {
+--- a/src/screencast/ext_image_copy.c
++++ b/src/screencast/ext_image_copy.c
+@@ -132,6 +132,11 @@
+ 
+ 	if (xdpw_buffer_constraints_move(&cast->current_constraints, &cast->pending_constraints)) {
+ 		logprint(DEBUG, "ext: buffer constraints changed");
++		// Retire the old request before PipeWire can replace its storage.
++		if (cast->current_frame.pw_buffer) {
++			xdpw_ext_ic_frame_cancel(cast);
++			xdpw_pwr_enqueue_buffer(cast);
++		}
+ 		xdpw_gbm_device_update(cast);
+ 		pwr_update_stream_param(cast);
+ 		return;
+@@ -316,14 +321,29 @@
+ 		return;
+ 	}
+ 
++	struct xdpw_buffer *buffer = cast->current_frame.xdpw_buffer;
++	if (buffer->width != cast->current_constraints.width ||
++			buffer->height != cast->current_constraints.height) {
++		xdpw_pwr_enqueue_buffer(cast);
++		return;
++	}
+ 	ext_register_frame_cb(cast);
+ }
+ 
+-void xdpw_ext_ic_session_close(struct xdpw_screencast_instance *cast) {
++void xdpw_ext_ic_frame_cancel(struct xdpw_screencast_instance *cast) {
++	if (!cast->ctx->ext_image_copy_capture_manager ||
++			!cast->ctx->ext_output_image_capture_source_manager) {
++		return;
++	}
+ 	if (cast->ext_session.frame) {
+ 		ext_image_copy_capture_frame_v1_destroy(cast->ext_session.frame);
+ 		cast->ext_session.frame = NULL;
+ 	}
++	cast->current_frame.damage.size = 0;
++}
++
++void xdpw_ext_ic_session_close(struct xdpw_screencast_instance *cast) {
++	xdpw_ext_ic_frame_cancel(cast);
+ 	if (cast->ext_session.capture_session) {
+ 		ext_image_copy_capture_session_v1_destroy(cast->ext_session.capture_session);
+ 		cast->ext_session.capture_session = NULL;
+--- a/src/screencast/pipewire_screencast.c
++++ b/src/screencast/pipewire_screencast.c
+@@ -14,6 +14,7 @@
+ 
+ #include "screencast.h"
+ #include "wlr_screencast.h"
++#include "ext_image_copy.h"
+ #include "xdpw.h"
+ #include "logger.h"
+ 
+@@ -145,7 +146,7 @@
+ 
+ static void add_pod(struct wl_array *params, const struct spa_pod *pod) {
+ 	if (pod != NULL) {
+-		const struct spa_pod **entry = wl_array_add(params, sizeof(**entry));
++		const struct spa_pod **entry = wl_array_add(params, sizeof(*entry));
+ 		if (entry != NULL) {
+ 			*entry = pod;
+ 		}
+@@ -171,9 +172,9 @@
+ 			uint64_t *modifiers = NULL;
+ 			build_modifierlist(cast, fm_pair->fourcc, &modifiers, &modifier_count);
+ 			if (modifier_count > 0) {
+-				add_pod(params, build_format(builder, pw_format,
++				build_format(builder, pw_format,
+ 						cast->current_constraints.width, cast->current_constraints.height,
+-						cast->framerate, modifiers, modifier_count));
++						cast->framerate, modifiers, modifier_count);
+ 			}
+ 			free(modifiers);
+ 		}
+@@ -183,10 +184,18 @@
+ 	wl_array_for_each(format, &cast->current_constraints.shm_formats) {
+ 		enum spa_video_format pw_format = xdpw_format_pw_from_drm_fourcc(*format);
+ 		if (pw_format != SPA_VIDEO_FORMAT_UNKNOWN) {
+-			add_pod(params, build_format(builder, pw_format,
++			build_format(builder, pw_format,
+ 						cast->current_constraints.width, cast->current_constraints.height,
+-						cast->framerate, NULL, 0));
+-		}
++						cast->framerate, NULL, 0);
++		}
++	}
++
++	// The dynamic builder may relocate its data while appending formats.
++	// Collect pointers only after the last append. This includes any
++	// fixated format emitted by the caller before the alternatives.
++	const struct spa_pod *pod;
++	SPA_POD_FOREACH(builder->data, SPA_MIN(builder->state.offset, builder->size), pod) {
++		add_pod(params, pod);
+ 	}
+ }
+ 
+@@ -328,6 +337,41 @@
+ 	cast->current_frame.pw_buffer = NULL;
+ }
+ 
++// A size change usually keeps the same format. Offering only unfixed
++// modifiers first forces another parameter update while the previous
++// allocation can still be in flight. Validate the existing choice at
++// the new size and keep all the normal alternatives after it.
++static void prefer_current_format(struct spa_pod_builder *builder,
++		struct xdpw_screencast_instance *cast) {
++	const struct spa_video_info_raw *fmt = &cast->pwr_format;
++	const struct xdpw_buffer_constraints *constraints = &cast->current_constraints;
++	if (!cast->ctx->gbm || cast->avoid_dmabufs ||
++			!(fmt->flags & SPA_VIDEO_FLAG_MODIFIER) ||
++			fmt->modifier == DRM_FORMAT_MOD_INVALID ||
++			(fmt->size.width == constraints->width && fmt->size.height == constraints->height)) {
++		return;
++	}
++
++	uint32_t fourcc = xdpw_format_drm_fourcc_from_pw_format(fmt->format);
++	uint32_t count;
++	uint64_t *modifiers;
++	build_modifierlist(cast, fourcc, &modifiers, &count);
++	for (uint32_t i = 0; i < count; ++i) {
++		if (modifiers[i] != fmt->modifier) {
++			continue;
++		}
++		struct gbm_bo *bo = gbm_bo_create_with_modifiers2(cast->ctx->gbm,
++			constraints->width, constraints->height, fourcc, &modifiers[i], 1, GBM_BO_USE_RENDERING);
++		if (bo) {
++			fixate_format(builder, fmt->format, constraints->width,
++				constraints->height, cast->framerate, &modifiers[i]);
++			gbm_bo_destroy(bo);
++		}
++		break;
++	}
++	free(modifiers);
++}
++
+ void pwr_update_stream_param(struct xdpw_screencast_instance *cast) {
+ 	logprint(TRACE, "pipewire: stream update parameters");
+ 	struct pw_stream *stream = cast->stream;
+@@ -336,10 +380,11 @@
+ 	}
+ 	uint8_t params_buffer[2048];
+ 	struct spa_pod_dynamic_builder builder;
+-	spa_pod_dynamic_builder_init(&builder, params_buffer, sizeof(params_buffer[0]), 2048);
++	spa_pod_dynamic_builder_init(&builder, params_buffer, sizeof(params_buffer), 2048);
+ 
+ 	struct wl_array params;
+ 	wl_array_init(&params);
++	prefer_current_format(&builder.b, cast);
+ 	build_formats(&builder.b, cast, &params);
+ 
+ 	pw_stream_update_params(stream, params.data, params.size / sizeof(struct spa_pod *));
+@@ -361,7 +406,8 @@
+ 		cast->pwr_stream_state = true;
+ 		break;
+ 	case PW_STREAM_STATE_PAUSED:
+-		if (old == PW_STREAM_STATE_STREAMING) {
++		if (old == PW_STREAM_STATE_STREAMING && cast->current_frame.pw_buffer) {
++			xdpw_ext_ic_frame_cancel(cast);
+ 			xdpw_pwr_enqueue_buffer(cast);
+ 		}
+ 		// fall through
+@@ -455,8 +501,8 @@
+ 
+ fixate_format:
+ 
+-			add_pod(&params, fixate_format(&builder.b, cast->pwr_format.format,
+-						cast->current_constraints.width, cast->current_constraints.height, cast->framerate, &modifier));
++			fixate_format(&builder.b, cast->pwr_format.format,
++						cast->current_constraints.width, cast->current_constraints.height, cast->framerate, &modifier);
+ 
+ 			build_formats(&builder.b, cast, &params);
+ 
+@@ -577,6 +623,7 @@
+ 		xdpw_buffer_destroy(xdpw_buffer);
+ 	}
+ 	if (cast->current_frame.pw_buffer == buffer) {
++		xdpw_ext_ic_frame_cancel(cast);
+ 		cast->current_frame.pw_buffer = NULL;
+ 		cast->current_frame.xdpw_buffer = NULL;
+ 	}
+--- a/src/screencast/wlr_screencast.c
++++ b/src/screencast/wlr_screencast.c
+@@ -37,13 +37,23 @@
+ }
+ 
+ static void wlr_frame_capture_timer(void *data) {
+-	wlr_frame_capture_start((struct xdpw_screencast_instance *)data);
++	struct xdpw_screencast_instance *cast = data;
++	cast->capture_scheduled = false;
++	// Renegotiation may have returned the buffer while this timer slept.
++	if (cast->current_frame.pw_buffer && cast->pwr_stream_state) {
++		wlr_frame_capture_start(cast);
++	}
+ }
+ 
+ void xdpw_wlr_frame_capture(struct xdpw_screencast_instance *cast) {
++	// A replacement buffer can use the existing deadline. A second timer
++	// could otherwise start a second capture into the same buffer.
++	if (cast->capture_scheduled) {
++		return;
++	}
+ 	uint64_t delay_ns = fps_limit_measure_end(&cast->fps_limit, cast->framerate);
+-	if (delay_ns > 0) {
+-		xdpw_add_timer(cast->ctx->state, delay_ns, wlr_frame_capture_timer, cast);
++	if (delay_ns > 0 && xdpw_add_timer(cast->ctx->state, delay_ns, wlr_frame_capture_timer, cast)) {
++		cast->capture_scheduled = true;
+ 	} else {
+ 		wlr_frame_capture_start(cast);
+ 	}

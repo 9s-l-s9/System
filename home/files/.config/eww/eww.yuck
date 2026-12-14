@@ -213,7 +213,25 @@
 				:onclick "${EWW_CMD} close actions; /home/samuel/Projects/System/scripts/pair-ergo-mouse.scm"
 				(label :halign "start" :text "Re-pair ERGO mouse")))
 		(box :orientation "v" :space-evenly false :spacing 8
-			(label :class "actions-heading" :halign "start" :text "04 / SESSION")
+			(label :class "actions-heading" :halign "start" :text "04 / LICHT")
+			(button :class "action-button"
+				:tooltip "WiZ lamp on/off (Print w)"
+				:onclick "${EWW_CMD} close actions; /home/samuel/Projects/System/scripts/licht.scm umschalten"
+				(label :halign "start" :text "Lamp on/off"))
+			(button :class "action-button"
+				:tooltip "6500 K, 100 %"
+				:onclick "${EWW_CMD} close actions; /home/samuel/Projects/System/scripts/licht.scm hell"
+				(label :halign "start" :text "Daylight"))
+			(button :class "action-button"
+				:tooltip "2700 K, 100 %"
+				:onclick "${EWW_CMD} close actions; /home/samuel/Projects/System/scripts/licht.scm warm"
+				(label :halign "start" :text "Warm"))
+			(button :class "action-button"
+				:tooltip "2200 K, 20 %"
+				:onclick "${EWW_CMD} close actions; /home/samuel/Projects/System/scripts/licht.scm dunkel"
+				(label :halign "start" :text "Dim")))
+		(box :orientation "v" :space-evenly false :spacing 8
+			(label :class "actions-heading" :halign "start" :text "05 / SESSION")
 			(button :class "action-button"
 				:onclick "${EWW_CMD} close actions; mindectl eval '(lock-screen!)'"
 				(label :halign "start" :text "Lock"))

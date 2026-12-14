@@ -26,6 +26,12 @@
 ;;; draft without In-Reply-To and References (X-Mailer "Mailfence Mail"),
 ;;; so the reply leaves its thread at the recipient; the web UI keeps them.
 ;;;
+;;; PDF attachments that start with a Bewerbungen title page are checked
+;;; before the draft is written: a title page that names a university none
+;;; of the recipients belongs to (e.g. an "ETH Zürich" bundle in a mail to
+;;; tum.de) stops the script.  A header line "Attach-Title-Check: off"
+;;; skips the check for one file.
+;;;
 ;;; Usage: mail-draft.scm [--no-sync] FILE
 
 (use-modules (ice-9 binary-ports)
@@ -36,6 +42,8 @@
              (rnrs bytevectors)
              (srfi srfi-1)
              (srfi srfi-13))
+(add-to-load-path (dirname (or (current-filename) "scripts/mail-draft.scm")))
+(use-modules (lib attachment-check))
 
 (fluid-set! %default-port-encoding "UTF-8")
 (unless (string-contains-ci (or (false-if-exception (setlocale LC_ALL "")) "") "UTF-8")
@@ -219,6 +227,24 @@ with \"> \", as mail clients do on reply; empty if the original is unknown."
              (remove string-null? (string-split v #\,)))
         '())))
 
+(define (check-attachment-titles headers recipients attachments)
+  "Stop when a PDF title page names a university none of RECIPIENTS belongs to."
+  (let ((off (header headers "attach-title-check")))
+    (unless (and off (string-ci=? (string-trim-both off) "off"))
+      (for-each
+       (lambda (path)
+         (when (string-suffix-ci? ".pdf" path)
+           (let ((text (pdf-first-page-text path)))
+             (unless text
+               (die "cannot read page 1 of ~a (pdftotext); fix that or add \"Attach-Title-Check: off\"" path))
+             (when (title-page? text)
+               (format #t "Titelblatt ~a: ~a~%" (basename path) (string-join (title-lines text) " / "))
+               (let ((bad (title-mismatches text recipients)))
+                 (unless (null? bad)
+                   (die "~a: title page names ~a, but no recipient is at that domain (~a). Wrong bundle?"
+                        (basename path) (string-join bad ", ") recipients)))))))
+       attachments))))
+
 (define (attachment-part boundary path)
   (let* ((name (encode-word (basename path)))
          (data (call-with-input-file path get-bytevector-all #:binary #t)))
@@ -267,7 +293,9 @@ with \"> \", as mail clients do on reply; empty if the original is unknown."
          (body (if reply-to
                    (string-append (string-trim-right body) (quoted-original reply-to))
                    body))
-         (attachments (attachment-paths headers))
+         (attachments (let ((paths (attachment-paths headers)))
+                        (check-attachment-titles headers (string-append to " " (or cc "")) paths)
+                        paths))
          (boundary (string-append "=_" (unique-name)))
          (from (from-address))
          (domain (let ((at (string-index from #\@)))

@@ -31,9 +31,8 @@ fi
 
 if [ -z "${XDG_RUNTIME_DIR:-}" ] || [ ! -w "${XDG_RUNTIME_DIR:-}" ]; then
   export XDG_RUNTIME_DIR="${TMPDIR:-/tmp}/xdg-runtime-${UID:-$(id -u)}"
-  mkdir -p "$XDG_RUNTIME_DIR"
+  (umask 077; mkdir -p "$XDG_RUNTIME_DIR")
 fi
-chmod 700 "$XDG_RUNTIME_DIR" >/dev/null 2>&1 || true
 
 find_python() {
   if command -v python3 >/dev/null 2>&1; then
@@ -248,7 +247,6 @@ build_container_image() {
   cp "$skill_dir/docker/Dockerfile" "$tmpdir/Dockerfile"
   cp "$python_script" "$tmpdir/scripts/docling_skill_parse.py"
   if is_podman "$engine"; then
-    ensure_podman_policy "$container_config_home" >/dev/null
     "$engine" build --userns=host -t "$container_image" "$tmpdir"
   else
     "$engine" build -t "$container_image" "$tmpdir"
@@ -358,29 +356,6 @@ if layout_artifacts=$(materialize_layout_artifacts 2>/dev/null || true); then
   fi
 fi
 
-ensure_podman_policy() {
-  config_home="$1"
-  policy_dir="$config_home/containers"
-  policy_file="$policy_dir/policy.json"
-  storage_file="$policy_dir/storage.conf"
-  mkdir -p "$policy_dir"
-  cat >"$policy_file" <<'EOF'
-{
-  "default": [
-    { "type": "insecureAcceptAnything" }
-  ]
-}
-EOF
-  cat >"$storage_file" <<EOF
-[storage]
-driver = "vfs"
-
-[storage.options]
-ignore_chown_errors = "true"
-EOF
-  printf '%s\n' "$config_home"
-}
-
 run_container() {
   engine=$1
   shift
@@ -393,9 +368,6 @@ run_container() {
   input_dir="$workdir/.docling-inputs"
   layout_artifacts=""
   mkdir -p "$home_cache" "$input_dir" >/dev/null 2>&1 || true
-  if is_podman "$engine"; then
-    ensure_podman_policy "$config_home" >/dev/null
-  fi
   if [ -f "$source_path" ]; then
     source_base=$(basename -- "$source_path")
     container_source_path="$workdir/.docling-inputs/$source_base"

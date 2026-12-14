@@ -17,7 +17,9 @@
   "i" #'ibuffer
   "a" #'gptel
   "e" #'eca
-  "n" #'valsi)
+  "k" #'sls-anki                ; flashcards (Karten): review, add, edit
+  "n" #'valsi
+  "g" #'valsi-agents)           ; agents of all projects
 (fset 'sls-apps-map sls-apps-map)
 
 (defvar-keymap sls-panels-map
@@ -40,7 +42,8 @@
   (dolist (mode '(special-mode help-mode helpful-mode Info-mode
                   dired-mode ibuffer-mode bookmark-bmenu-mode
                   notmuch-hello-mode notmuch-search-mode notmuch-show-mode
-                  notmuch-tree-mode magit-mode pdf-view-mode compilation-mode))
+                  notmuch-tree-mode magit-mode pdf-view-mode compilation-mode
+                  sls-anki-decks-mode sls-anki-review-mode sls-anki-notes-mode))
     (setf (alist-get mode meow-mode-state-list) 'motion))
   (dolist (mode '(message-mode notmuch-message-mode eca-chat-mode eat-mode))
     (setf (alist-get mode meow-mode-state-list) 'normal))
@@ -157,6 +160,15 @@
   (define-key valsi-browse-mode-map (kbd "l") #'meow-left)
   (define-key valsi-browse-mode-map (kbd "r") #'meow-right))
 
+;; The agents panel outranks Meow and puts stopping an agent on k and the
+;; preview on SPC.  Keep the shared directions and leader there as well.
+(with-eval-after-load 'valsi-agents
+  (define-key valsi-agents-mode-map (kbd "SPC") #'meow-keypad)
+  (define-key valsi-agents-mode-map (kbd "j") #'valsi-agents-previous)
+  (define-key valsi-agents-mode-map (kbd "k") #'valsi-agents-next)
+  (define-key valsi-agents-mode-map (kbd "K") #'valsi-agents-stop)
+  (define-key valsi-agents-mode-map (kbd "i") #'valsi-agents-preview))
+
 ;; notmuch views run in MOTION, whose l/r (left/right) mean nothing in a mail
 ;; list but hide notmuch's r (reply to sender) and l (filter results).  Hand
 ;; those back, and put notmuch's j (jump to saved search) and k (tag menu)
@@ -204,7 +216,29 @@
 (define-key minibuffer-local-map (kbd "M-A") #'marginalia-cycle)
 
 ;; `which-key' is part of Emacs 30+; it documents the existing leader maps.
+(defun sls-which-key-margins ()
+  "Indent the key list, which otherwise starts at the window edge."
+  (setq left-margin-width 1
+        right-margin-width 1))
+
+(defun sls-which-key-pad (&rest _)
+  "Add half a line above and below the key list before its window is fitted.
+Fitting ignores trailing whitespace, hence the zero-width space."
+  (with-current-buffer which-key--buffer
+    (goto-char (point-max))
+    (insert "\n" (propertize "\u200b" 'face '(:height 0.5)))
+    (goto-char (point-min))
+    (insert (propertize "\n" 'face '(:height 0.5)))
+    (goto-char (point-min))))
+
 (when (require 'which-key nil t)
+  (setq which-key-add-column-padding 3
+        which-key-side-window-max-height 0.4
+        ;; The default is decided at startup, when the daemon has no display,
+        ;; and then guesses the height from the number of lines.
+        which-key-allow-imprecise-window-fit nil)
+  (add-hook 'which-key-init-buffer-hook #'sls-which-key-margins)
+  (advice-add 'which-key--show-popup :before #'sls-which-key-pad)
   (which-key-mode 1))
 
 ;; ── python: REPL & pytest ───────────────────────────────────────────────────

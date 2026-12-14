@@ -13,6 +13,7 @@
   #:use-module (gnu services mcron)
   #:use-module (gnu services cups)
   #:use-module (gnu services ssh)
+  #:use-module (gnu packages android)
   #:use-module (gnu packages wm)
   #:use-module (gnu packages cups)
   #:use-module (gnu packages display-managers)
@@ -122,6 +123,7 @@
                   (supplementary-groups '(
                                           "wheel"     ;; sudo
                                           "netdev"    ;; network devices
+                                          "adbusers"  ;; Android devices over USB
                                           "kvm"
                                           "tty"
                                           "input"
@@ -161,6 +163,8 @@
     (services
      (append
       (list
+       (udev-rules-service 'android android-udev-rules
+                           #:groups '("adbusers"))
        ;; FHS loader path for foreign prebuilt binaries (Claude Code's native
        ;; Bun executable, uv-downloaded CPython, ...). Lets claude-guix --host
        ;; run them in a plain `guix shell` with no FHS container, i.e. with

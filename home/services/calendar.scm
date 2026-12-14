@@ -39,6 +39,9 @@
 
 ;; $XDG_CONFIG_HOME/vdirsyncer/config.  The local side is a plain vdir; the
 ;; collection is named explicitly so `discover' never has to ask.
+;; Several machines carry the open to-dos at midnight and can change the same
+;; event before either has synced.  `notyet resolve' settles that the same way
+;; on each of them, so the sync does not stay stuck.
 (define vdirsyncer-config
   (mixed-text-file
    "vdirsyncer-config"
@@ -49,6 +52,8 @@
    "a = \"mailfence_local\"\n"
    "b = \"mailfence_remote\"\n"
    "collections = [\"events\"]\n"
+   "conflict_resolution = [\"command\", "
+   "\"~/Projects/notyet/bin/notyet\", \"resolve\"]\n"
    "\n"
    "[storage mailfence_local]\n"
    "type = \"filesystem\"\n"
@@ -88,6 +93,8 @@
         (about . "Thesis, supervisor, presentation"))
        ("Nachhaken" (color . "orange") (duration . "15m") (reminder . "start")
         (about . "Follow-up: e-mail reminder at the time; note the mail's Message-ID"))
+       ("Vorschlag" (color . "grey") (duration . "1h")
+        (about . "Slot offered but not confirmed, no reminder; title \"Vorschlag: Firma/Person (Art)\"; remove the rest once a slot is fixed"))
        ("Privat" (color . "pink") (about . "Private")))))))
 
 (define calendar-sync-program
@@ -104,12 +111,14 @@
          ;; discover records the pair after a config change; it never prompts
          ;; because the collection is named and the directory exists.
          (system* "vdirsyncer" "discover")
-         (system* "vdirsyncer" "sync")
-         (let ((notyet (string-append home "/Projects/notyet/bin/notyet")))
+         (let ((synced? (zero? (status:exit-val (system* "vdirsyncer" "sync"))))
+               (notyet (string-append home "/Projects/notyet/bin/notyet")))
            (when (file-exists? notyet)
              ;; Unfinished to-dos and missed Fokus blocks move to today;
-             ;; carry syncs again only on a change.
-             (system* notyet "carry")
+             ;; carry syncs again only on a change.  Never carry after a failed
+             ;; sync: server-side changes not yet pulled would conflict.
+             (when synced?
+               (system* notyet "carry"))
              ;; Export even after a sync failure; local state is valid.
              (execl notyet "notyet" "export"))))))))
 

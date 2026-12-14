@@ -1,0 +1,4 @@
+interface:
+  display_name: "Git"
+  short_description: "GNU-Commits, Branches, Merges und Issues bearbeiten"
+  default_prompt: "Nutze $git, um den Diff zu prüfen und die beauftragten Änderungen im GNU-Stil zu committen."

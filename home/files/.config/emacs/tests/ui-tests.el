@@ -334,6 +334,31 @@
     (should (eq (key-binding "k") #'valsi-next))
     (should (eq (key-binding "?") #'valsi-menu))))
 
+(ert-deftest sls-ui-key-list-keeps-clear-of-the-window-edges ()
+  (should-not which-key-allow-imprecise-window-fit)
+  (should (advice-member-p #'sls-which-key-pad 'which-key--show-popup))
+  (with-temp-buffer
+    (let ((which-key--buffer (current-buffer)))
+      (sls-which-key-margins)
+      (should (> left-margin-width 0))
+      (insert "a : first\nb : second")
+      (sls-which-key-pad)
+      (should (equal (buffer-string) "\na : first\nb : second\n\u200b")))))
+
+(ert-deftest sls-ui-valsi-agents-keep-common-leader-and-directions ()
+  (require 'valsi-agents)
+  (with-temp-buffer
+    (valsi-agents-mode)
+    (meow-mode 1)
+    (should (eq (key-binding (kbd "SPC")) #'meow-keypad))
+    (should (eq (key-binding "j") #'valsi-agents-previous))
+    (should (eq (key-binding "k") #'valsi-agents-next))
+    (should (eq (key-binding "K") #'valsi-agents-stop))
+    (should (eq (key-binding "i") #'valsi-agents-preview))))
+
+(ert-deftest sls-ui-valsi-agents-open-from-the-apps-map ()
+  (should (eq (keymap-lookup sls-apps-map "g") #'valsi-agents)))
+
 (ert-deftest sls-ui-chat-and-git-adapters ()
   (require 'magit)
   (require 'gptel)

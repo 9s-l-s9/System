@@ -15,12 +15,14 @@
 (define optional-module-scripts
   '((("scripts/lib/minde-binary.scm"
       "scripts/minde-binary.scm"
+      "scripts/trail-update.scm"
       "scripts/install-anylogic.scm"
       "scripts/test-minde-binary.scm"
       "scripts/test-git-hooks.scm"
       "scripts/test-privileged-scripts.scm")
      . "guix/packages.scm")
-    (("scripts/mail-export.scm" "scripts/pw-mcp-gen-config.scm")
+    (("scripts/mail-export.scm" "scripts/pw-mcp-gen-config.scm"
+      "scripts/speech-practice-hook.scm")
      . "json.scm")))
 
 (define (missing-dependency? path)
@@ -44,7 +46,7 @@
 (define (git-scm-files)
   (call-with-values
       (lambda ()
-        (run-lines "git" "ls-files" "--cached" "--others" "--exclude-standard"
+        (run-lines "git" "ls-files" "-z" "--cached" "--others" "--exclude-standard"
                    "scripts"))
     (lambda (code output)
       (unless (zero? code)
@@ -54,7 +56,7 @@
        (filter (lambda (path)
                  (and (string-suffix? ".scm" path)
                       (file-exists? path)))
-               (string-split (string-trim-right output) #\newline))))))
+               (string-split output #\nul))))))
 
 (define (guild-program)
   ;; Debian/Ubuntu install guild as guild-3.0 (guild only via alternatives).

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="de" class="cyberspace">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wo die Guix-CI 25 Minuten verlor</title>
+<link rel="stylesheet" href="reading.css">
+<body>
+<header class="site">
+  <i>Cyberspace</i>
+  <nav aria-label="Artikel"><a href="#zeiten">Laufzeiten</a><a href="#test">Prüfung</a></nav>
+</header>
+<main>
+  <h1>Wo die Guix-CI 25 Minuten verlor</h1>
+  <p><i>Die CI von SchemeWM brauchte eine halbe Stunde. Fast die ganze Zeit verging, bevor Cargo die erste Zeile Rust kompilierte.</i></p>
+
+  <h2>Das zweite Update überspringen</h2>
+  <p>Der Download des Guix-Archivs dauerte sieben Sekunden. Danach baute <code>guix pull</code> den Kanal erneut auf. Wenn die Version aus dem nächtlichen Archiv genügt, lässt sich dieser Schritt in der Installationsaktion abschalten.</p>
+  <pre><code>with:
+  pullAfterInstall: false</code></pre>
+
+  <figure id="zeiten">
+    <div class="frame">
+      <strong>Gesamtlaufzeit in Minuten</strong>
+      <!-- Shared horizontal scale from 0 to 40 minutes. -->
+      <div class="times">
+        Vorher <i style="--ink:var(--before); --low:75%; --high:85%"></i><span>30–34</span>
+        Kalt <i style="--ink:var(--after); --low:22.5%; --high:25%"></i><span>9–10</span>
+        Warm <i style="--ink:var(--after); --low:10%; --high:12.5%"></i><span>4–5</span>
+      </div>
+    </div>
+    <figcaption><a href="#zeiten"><b>Abb. 1</b></a> Das hellere Balkenende zeigt die Spanne der Laufzeiten. „Kalt“ bezeichnet den Lauf mit leerem Cargo-Cache, „warm“ den mit gefülltem.</figcaption>
+  </figure>
+
+  <h2 id="test">Den zweiten Lauf prüfen</h2>
+  <p>Ändere den Cache-Schlüssel einmal und starte den Job zweimal. Die Guix-Installation dauerte im Test noch rund 20 Sekunden. Erst der zweite Lauf zeigt, ob die gespeicherten Werkzeuge funktionieren.</p>
+  <details>
+    <summary>Warum der erste Cache-Treffer fehlschlug</summary>
+    <p>Ein altes Build-Skript suchte <code>libgcc_s.so.1</code> noch im Store-Pfad der früheren Toolchain. Mit einem leeren Cargo-Zielverzeichnis wurde das Skript neu gebaut.</p>
+  </details>
+</main>
+</body>
+</html>

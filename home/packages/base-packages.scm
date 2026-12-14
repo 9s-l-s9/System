@@ -2,12 +2,15 @@
   #:use-module (gnu packages)
   #:use-module (packages emacs-build)
   #:use-module (guix packages)
+  #:use-module (guix gexp)
   #:use-module (guix utils)
   #:use-module (packages anki)
   #:use-module (packages eca)
   #:use-module (packages font-ia-writer)
   #:use-module (packages font-space-mono)
   #:use-module (packages modus-buffer-theme)
+  #:use-module (packages portal-wlr)
+  #:use-module (packages trail)
   #:use-module (packages typst-preview)
   #:use-module (packages whisper)
   #:use-module (packages zen)
@@ -190,15 +193,15 @@
 (define emacs-package-for-next for-emacs-next)
 
 ;; Custom packages missing from upstream Guix (package objects, not specs).
-;; emacs-modus-buffer-theme is #f on machines without the owner's personal
-;; sibling emacs-buffer-theme checkout (see packages/modus-buffer-theme.scm);
-;; filter it out rather than including a #f in the package list.
+;; The optional modus-buffer-theme checkout yields #f
+;; when missing. Trail already builds against the runtime emacs-next-pgtk.
 (define custom-home-packages
   (filter identity
           (list anki-bin
                 (for-emacs-next emacs-eca)
                 (and emacs-modus-buffer-theme
                      (for-emacs-next emacs-modus-buffer-theme))
+                emacs-trail
                 (for-emacs-next emacs-typst-preview)
                 (for-emacs-next emacs-whisper)
                 font-ia-writer
@@ -231,7 +234,7 @@
         "grim" "slurp"                ; Wayland screenshots (grim + region select)
         "eww"                         ; Minde bar and sysinfo widgets
         "brightnessctl"
-        "xdg-desktop-portal-wlr"
+        "wayland-utils"              ; wayland-info for mindectl doctor screencast
         "xdg-utils"))
 
 ;; KDE desktop
@@ -256,14 +259,35 @@
 ;; GUI apps (desktop only)
 
 (define gui-app-packages
-  (list "steam" "inkscape" "gimp" "libreoffice"))
+  (list "inkscape" "gimp" "libreoffice"))
 
 ;; Browser / passwords
 
+(define (chromium-with-pipewire)
+  ;; WebRTC dlopens libpipewire-0.3.so.0 at runtime. Restrict its library
+  ;; path to Chromium and retain Guix's desktop entry and chromedriver.
+  (let ((browser (specification->package "ungoogled-chromium-wayland"))
+        (pipewire (specification->package "pipewire")))
+    (package
+      (inherit browser)
+      ;; This launcher uses the prebuilt browser input. The inherited
+      ;; Chromium source archive is unused by its trivial builder.
+      (source #f)
+      (arguments
+       (substitute-keyword-arguments (package-arguments browser)
+         ((#:builder builder)
+          #~(begin
+              #$builder
+              (let ((exe (string-append #$output "/bin/chromium")))
+                (substitute* exe
+                  (("^exec ")
+                   (string-append "export LD_LIBRARY_PATH=" #$pipewire
+                                  "/lib${LD_LIBRARY_PATH:+:}$LD_LIBRARY_PATH\nexec "))
+                  (("\\$@") "\"$@\""))
+                (chmod exe #o555)))))))))
+
 (define browser-packages
-  (list "bitwarden-desktop"
-        ;; Fallback behind Zen in minde's browser binding (`zen || chromium').
-        "ungoogled-chromium-wayland"))
+  (list "bitwarden-desktop"))
 
 ;; Network
 
@@ -295,7 +319,8 @@
    ;; Resolve this package explicitly: another active channel also exports a
    ;; package named wl-clipboard, making a string specification ambiguous.
    (cons zen-browser-bin
-         (append (list (@ (gnu packages xdisorg) wl-clipboard))
+         (append (list (chromium-with-pipewire) portal-wlr-for-minde
+                       (@ (gnu packages xdisorg) wl-clipboard))
                  custom-home-packages))))
 
 ;; WSL2: portable development environment (no X11, no desktop, no browsers)
