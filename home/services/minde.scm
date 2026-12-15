@@ -311,10 +311,25 @@ name = \"laptop-only\"
 (define (sync-bars!)
   (eww-run! (bar-commands)))
 
+;; The Eww daemon sometimes dies about a second after a head goes away
+;; (eDP-1 removed for the samsung-only profile), while it is still
+;; reloading for the new monitor.  The batch above has already finished
+;; by then, so nothing restarts it and the bar stays gone until the next
+;; output change.  Look again once the layout has settled and resync if
+;; the daemon is down or no bar is open; sync-bars! reads the outputs at
+;; that moment and starts the daemon itself.
+(define bar-check-command
+  (string-append
+   \"sleep 5; \"
+   \"eww ping >/dev/null 2>&1 \"
+   \"&& eww active-windows 2>/dev/null | grep -q '^bar-' \"
+   \"|| mindectl eval '(sync-bars!)' >/dev/null\"))
+
 ;; Runs after an output-management client (shikane, wlr-randr) or
 ;; configure-output! changed the layout.
 (define (handle-output-configured!)
-  (sync-bars!))
+  (sync-bars!)
+  (wm-spawn bar-check-command))
 
 (define (handle-startup!)
   ;; Visible parts first.  Output layout: shikane applies the matching
