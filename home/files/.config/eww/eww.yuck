@@ -215,7 +215,7 @@
 		(box :orientation "v" :space-evenly false :spacing 8
 			(label :class "actions-heading" :halign "start" :text "04 / LICHT")
 			(button :class "action-button"
-				:tooltip "WiZ lamp on/off (Print w)"
+				:tooltip "WiZ lamp on/off (Print W)"
 				:onclick "${EWW_CMD} close actions; /home/samuel/Projects/System/scripts/licht.scm umschalten"
 				(label :halign "start" :text "Lamp on/off"))
 			(button :class "action-button"

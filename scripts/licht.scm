@@ -15,7 +15,7 @@
 ;;;   hell    6500 K, 100 %   (Tageslicht, hemmt Melatonin)
 ;;;   warm    2700 K, 100 %
 ;;;   dunkel  2200 K, 20 %
-;;; Ohne Argument: umschalten.  Gebunden an Print w (minde) und im
+;;; Ohne Argument: umschalten.  Gebunden an Print W (minde) und im
 ;;; Eww-Aktionsfeld (Print a).
 
 (use-modules (ice-9 format)

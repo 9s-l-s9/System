@@ -135,7 +135,9 @@ name = \"laptop-only\"
   \"re-pair ERGO mouse\")
 ;; WiZ lamp on/off over the LAN (scripts/licht.scm; more in the Eww
 ;; actions pane).  Wake-up light and evening light run on raspberrypi4.
-(bind-prefix-key! \"w\"
+;; Shift-w, because plain w is minde's window-commands keymap (Print w c
+;; closes a window).
+(bind-prefix-key! \"W\"
   (lambda () (wm-spawn \"~/Projects/System/scripts/licht.scm umschalten\"))
   \"lamp on/off\")
 ;; Super-low-power toggle: min CPU freq, no turbo, half the cores off,
