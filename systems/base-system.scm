@@ -93,6 +93,8 @@
 
     ;; Use non-free Linux and firmware
     (kernel linux)
+    ;; Virtual webcam for cameras without UVC (see scripts/kamera-webcam.scm).
+    (kernel-loadable-modules (list v4l2loopback-linux-module))
     (firmware (list linux-firmware))
     (initrd microcode-initrd)
 
@@ -187,6 +189,15 @@
                  (size "4G")
                  (compression-algorithm 'zstd)
                  (priority 100)))
+
+       ;; /dev/video10 "Lumix S5II": the Lumix S5II has no UVC mode, so
+       ;; scripts/kamera-webcam.scm pipes its gphoto2 live view in here.
+       ;; exclusive_caps=1 makes browsers list it as a capture device.
+       (service kernel-module-loader-service-type '("v4l2loopback"))
+       (simple-service 'v4l2loopback-options etc-service-type
+                       (list `("modprobe.d/v4l2loopback.conf"
+                               ,(plain-file "v4l2loopback.conf"
+                                            "options v4l2loopback video_nr=10 card_label=\"Lumix S5II\" exclusive_caps=1\n"))))
 
        ;; Daily afternoon TRIM: laptops usually sleep through Sunday 04:00.
        ;; Re-trimming is cheap; include all mounted supported file systems.
