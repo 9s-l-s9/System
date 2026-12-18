@@ -1,40 +1,50 @@
 .PHONY: qa qa-ci qa-all qa-guile-only qa-scripts qa-minde-binary qa-git-hooks qa-privileged-scripts qa-mail qa-emacs \
 	qa-home-samuel qa-home-samuel-wsl2 qa-system-x1 qa-system-t450s \
-	reconfigure pull reconfigure-system reconfigure-home minde-install minde-ensure minde-update minde-commit-lock sudo-warm
+	reconfigure pull reconfigure-system reconfigure-home minde-install minde-ensure minde-update \
+	minde-commit-lock trail-update trail-commit-lock sudo-warm
 
-# The whole run: one sudo prompt up front, pull the pinned channels (the pins
-# in channels.scm are bumped by hand, never here), move the Minde pin to the
-# newest successful GitHub build when there is one (MINDE_UPDATE=0 disables
-# that), then reconfigure the system and the home environment. The lock file
-# is committed (alone) after a successful run, see minde-commit-lock.
-# Recipe order, not prerequisites, so the steps run sequentially under -j.
+# Update each pin immediately before its consumer.  The Home step also
+# runs on its own.  Only the full run publishes locks after both succeed.
 reconfigure:
 	$(MAKE) sudo-warm
 	$(MAKE) pull
 	$(MAKE) sudo-warm minde-update
-	$(MAKE) trail-update
 	$(MAKE) reconfigure-system
 	$(MAKE) reconfigure-home
 	$(MAKE) minde-commit-lock
+ifneq ($(TRAIL_UPDATE),0)
+	$(MAKE) trail-commit-lock
+endif
 
-# Commit only the changed lock (never other pending files); push unless the
-# branch is behind its upstream. No change: nothing happens.
-minde-commit-lock:
-	@if git diff --quiet -- minde-binary.lock.scm; then :; else \
-	  sha=$$(guix repl -q -- scripts/minde-binary.scm commit | tail -n1); \
-	  git commit -q -m "minde: Binary auf $$(echo $$sha | cut -c1-8) aktualisieren" -- minde-binary.lock.scm && \
-	  echo "Committed minde-binary.lock.scm ($$sha)."; \
-	  git fetch -q 2>/dev/null; \
-	  if [ "$$(git rev-list --count HEAD..@{u} 2>/dev/null || echo x)" = 0 ]; then \
-	    git push -q && echo "Pushed." || echo "WARNING: push failed; lock committed locally."; \
-	  else echo "WARNING: branch is behind or has no upstream; lock committed locally, not pushed."; fi; \
-	fi
+# Each lock gets a separate commit.  Leave staged work alone and only
+# push when this lock is the sole commit ahead of the upstream branch.
+minde-commit-lock: lock = minde-binary.lock.scm
+minde-commit-lock: revision = guix repl -q -- scripts/minde-binary.scm commit
+minde-commit-lock: project = minde
+minde-commit-lock: entry = commit
+trail-commit-lock: lock = home/packages/trail-lock.scm
+trail-commit-lock: revision = guile --no-auto-compile -L home -c '(display (@ (packages trail-lock) trail-commit))'
+trail-commit-lock: project = emacs-trail
+trail-commit-lock: entry = trail-commit, trail-hash
+minde-commit-lock trail-commit-lock:
+	@set -e; \
+	if git diff --quiet -- $(lock); then exit 0; fi; \
+	git diff --cached --quiet -- $(lock) || { echo "Leaving staged $(lock) untouched."; exit 0; }; \
+	sha=$$($(revision)); \
+	git commit -q --only -m "$(project): Update to $$(echo "$$sha" | cut -c1-8)." \
+	  -m "* $(lock) ($(entry)): Pin the verified build of $$sha." -- $(lock); \
+	echo "Committed $(lock) ($$sha)."; \
+	branch=$$(git symbolic-ref --quiet --short HEAD || :); \
+	if [ "$$(git rev-parse --abbrev-ref '@{u}' 2>/dev/null || :)" = "origin/$$branch" ] && \
+	   git fetch -q --no-prune --no-tags origin "$$branch" && \
+	   [ "$$(git rev-parse HEAD^)" = "$$(git rev-parse FETCH_HEAD)" ]; then \
+	  git push -q --no-follow-tags origin "HEAD:refs/heads/$$branch" || echo "Push failed. Kept $(lock) locally."; \
+	else echo "Upstream differs or is unavailable. Kept $(lock) locally."; fi
 
 # Refresh the sudo timestamp (also after a long pull, where it may expire).
 sudo-warm:
 	sudo -v
 
-.PHONY: trail-update
 trail-update:
 	TRAIL_UPDATE=$(TRAIL_UPDATE) guix repl -q -- scripts/trail-update.scm
 
@@ -47,6 +57,7 @@ minde-update:
 # current (a stale or rolled-back one silently swaps package versions, and
 # a plain pull profile may lack nonguix etc.).
 MINDE_UPDATE ?= 1
+TRAIL_UPDATE ?= 1
 
 GUIX_TM = guix time-machine -C channels.scm --
 
@@ -75,7 +86,7 @@ minde-ensure:
 reconfigure-system: minde-ensure
 	sudo $(GUIX_TM) system --load-path=systems reconfigure $(GUIX_FETCH) systems/$$HOSTNAME.scm
 
-reconfigure-home: minde-ensure
+reconfigure-home: minde-ensure trail-update
 	$(GUIX_TM) home --load-path=home reconfigure $(GUIX_FETCH) home/$$USER-home-configuration.scm
 
 qa-ci: qa-guile-only qa-scripts
