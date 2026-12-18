@@ -10,7 +10,11 @@
              module-file-suffix
              (require 'trail nil t))
     (remove-hook 'after-make-frame-functions #'sls-trail-enable)
-    (setq trail-style 'kitty)
+    (setq trail-style 'kitty
+          ;; Terminal programs move the cursor on every echo.  Animating
+          ;; it held back Eat frames and added 20-30 ms spikes while
+          ;; typing into Pi.
+          trail-excluded-modes '(eat-mode))
     (trail-mode 1)))
 
 (unless noninteractive
