@@ -126,14 +126,20 @@
           "trap - EXIT; fi; "
           "export PATH=\"$RUNTIME_ROOT/bin:$NODE_ROOT/bin:$PI_PREFIX/bin:$PATH\"; "
           "export LD_LIBRARY_PATH=\"$GUIX_RPATH${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}\"; "
-          ;; Use Pi's documented npm install command and refresh @latest each run.
-          ;; PI_GUIX_NO_UPDATE=1 skips the refresh (about 20 s) when Pi is
-          ;; already installed, for scripts that start Pi many times.
-          "if [ -n \"${PI_GUIX_NO_UPDATE:-}\" ] && [ -x \"$PI_PREFIX/bin/pi\" ]; then :; else "
-          "npm install -g --prefix \"$PI_PREFIX\" --cache \"$HOME/.cache/agent-npm\""
-          " --ignore-scripts @earendil-works/pi-coding-agent@latest"
-          " || { [ -x \"$PI_PREFIX/bin/pi\" ] || exit 1;"
-          " printf '%s\\n' 'pi-guix: update failed; starting installed Pi.' >&2; }; fi; "
+          ;; Use Pi's documented npm install command to refresh @latest.  The
+          ;; refresh costs about 8 s, so an installed Pi is refreshed at most
+          ;; once per PI_GUIX_UPDATE_INTERVAL seconds (default one day).
+          ;; PI_GUIX_NO_UPDATE=1 skips it entirely; a failed refresh keeps the
+          ;; installed Pi and retries on the next start.
+          "PI_STAMP=\"$PI_PREFIX/.last-update\"; "
+          "PI_AGE=$(( $(date +%s) - $(stat -c %Y \"$PI_STAMP\" 2>/dev/null || echo 0) )); "
+          "if [ -x \"$PI_PREFIX/bin/pi\" ] && { [ -n \"${PI_GUIX_NO_UPDATE:-}\" ]"
+          " || [ \"$PI_AGE\" -lt \"${PI_GUIX_UPDATE_INTERVAL:-86400}\" ]; }; then :; "
+          "elif npm install -g --prefix \"$PI_PREFIX\" --cache \"$HOME/.cache/agent-npm\""
+          " --ignore-scripts @earendil-works/pi-coding-agent@latest; then"
+          " touch \"$PI_STAMP\"; "
+          "else [ -x \"$PI_PREFIX/bin/pi\" ] || exit 1;"
+          " printf '%s\\n' 'pi-guix: update failed; starting installed Pi.' >&2; fi; "
           "exec \"$PI_PREFIX/bin/pi\" \"$@\"")
          "pi-guix")
    pi-args))
