@@ -95,6 +95,10 @@ make reconfigure-home
 These targets use the pinned channels and required module load paths.
 For WSL2 use the dedicated command in =home/README.txt=.
 
+If Guix reports a failed =manual-database= build during the Home step,
+Make retries that database once with one worker and then resumes the
+Home step.  Other build failures stop the run as usual.
+
 ** Local sources and private data
 
 The current desktop configuration also expects sibling checkouts of =valsi=

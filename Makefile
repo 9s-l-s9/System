@@ -86,8 +86,20 @@ minde-ensure:
 reconfigure-system: minde-ensure
 	sudo $(GUIX_TM) system --load-path=systems reconfigure $(GUIX_FETCH) systems/$$HOSTNAME.scm
 
+# Guix reports the failed builder's log before activation.  Match that
+# path, since the prose is localized and the build plan lists other hooks.
+# Retry just the failed man-page index with a single worker, then resume.
+reconfigure-home: SHELL := bash
+reconfigure-home: apply_home = $(GUIX_TM) home --load-path=home reconfigure $(GUIX_FETCH) home/$$USER-home-configuration.scm
 reconfigure-home: minde-ensure trail-update
-	$(GUIX_TM) home --load-path=home reconfigure $(GUIX_FETCH) home/$$USER-home-configuration.scm
+	@set -e -o pipefail; \
+	log=$$(mktemp); trap 'rm -- "$$log"' EXIT; \
+	if $(apply_home) 2>&1 | tee "$$log"; then exit 0; else status=$$?; fi; \
+	drv=$$(sed -nE 's|.*/var/log/guix/drvs/([0-9a-z]{2})/([0-9a-z]{30})-manual-database\.drv.*|/gnu/store/\1\2-manual-database.drv|p' "$$log" | tail -n 1); \
+	[ "$$status" = 1 ] && [ -f "$$drv" ] || exit "$$status"; \
+	echo "Retrying the manual database once with one worker."; \
+	$(GUIX_TM) build --cores=1 "$$drv"; \
+	$(apply_home)
 
 qa-ci: qa-guile-only qa-scripts
 	guile --no-auto-compile scripts/test-minde-bindings.scm
