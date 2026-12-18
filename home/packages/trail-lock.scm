@@ -1,4 +1,4 @@
 (define-module (packages trail-lock))
 
-(define-public trail-commit "7492198e3a07f5eb0e4ab5480888b638dc257960")
-(define-public trail-hash "05f2cap00jx8c0driafd33bdigmpz0i755w92rijb8swc5yfvymp")
+(define-public trail-commit "f484a8e62f2f03dcbc86a212a8f4327c62fbe3ff")
+(define-public trail-hash "01f35kwkyp8fdg097s2lhrnh6bw2v647r8qli9qp61qr7hdkgvwi")
