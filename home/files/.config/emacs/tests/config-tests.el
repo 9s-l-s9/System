@@ -270,7 +270,14 @@
             (should-not (eglot-managed-p))
             (should (memq #'sls-ruff-flymake flymake-diagnostic-functions))
             (should-not (memq #'eglot-flymake-backend flymake-diagnostic-functions)))
-        (when server (ignore-errors (eglot-shutdown server)))))))
+        (when server (ignore-errors (eglot-shutdown server)))
+        ;; Disconnecting Eglot can start another Pyflakes check.  Its
+        ;; sentinel selects the source buffer even after it was killed.
+        (when-let* ((checker (bound-and-true-p python--flymake-proc))
+                    ((process-live-p checker)))
+          (let ((output (process-buffer checker)))
+            (delete-process checker)
+            (when (buffer-live-p output) (kill-buffer output))))))))
 
 (ert-deftest sls-cape-completions-stay-buffer-local ()
   (let ((defaults (copy-tree (default-value 'completion-at-point-functions))))
