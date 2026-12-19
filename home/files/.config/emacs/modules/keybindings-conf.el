@@ -45,7 +45,7 @@
                   notmuch-tree-mode magit-mode pdf-view-mode compilation-mode
                   sls-anki-decks-mode sls-anki-review-mode sls-anki-notes-mode))
     (setf (alist-get mode meow-mode-state-list) 'motion))
-  (dolist (mode '(message-mode notmuch-message-mode eca-chat-mode eat-mode))
+  (dolist (mode '(message-mode notmuch-message-mode eca-chat-mode eat-mode ghostel-mode))
     (setf (alist-get mode meow-mode-state-list) 'normal))
   (meow-motion-overwrite-define-key
    '("j" . sls-ui-previous)

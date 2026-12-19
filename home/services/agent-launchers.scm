@@ -71,7 +71,7 @@
                    agent-launchers-activation)
    ;; Session-wide, so shepherd children (the Emacs daemon) inherit it at
    ;; login, unlike shell aliases. Append it so packages installed in Guix
-   ;; profiles win when both provide a command (notably VALSI's pinned Pi).
+   ;; profiles win when both provide a command. Valsi also resolves CLIs here.
    (simple-service 'agent-launchers-path
                    home-environment-variables-service-type
                    '(("PATH" . "$PATH:$HOME/.local/bin")))))

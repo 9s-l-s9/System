@@ -356,6 +356,31 @@
     (should (eq (key-binding "K") #'valsi-agents-stop))
     (should (eq (key-binding "i") #'valsi-agents-preview))))
 
+(ert-deftest sls-ui-valsi-ghostel-keys-follow-the-agent ()
+  "The running CLI receives Escape until the user freezes the terminal."
+  (require 'valsi-terminal-agent)
+  (let ((kill-buffer-query-functions nil))
+    (sls-test-layout
+     (let ((valsi-project-file nil)
+           (valsi-project--loaded t)
+           (valsi-project--roots nil)
+           (valsi-project--saved-roots nil)
+           (valsi-project--pins nil)
+           (valsi-terminal-agent--instances (make-hash-table :test #'equal))
+           (valsi-agent-terminal-backends '((plain :program "cat" :arguments nil))))
+       (valsi-agent "test" 'plain)
+       (should (derived-mode-p 'ghostel-mode))
+       (should (meow-insert-mode-p))
+       (should (eq (key-binding [escape]) #'valsi-terminal-agent-escape))
+       (should (eq (key-binding (kbd "C-c n E")) #'valsi-compose))
+       (execute-kbd-macro (kbd "C-c C-e"))
+       (should (eq ghostel--input-mode 'copy))
+       (should (meow-normal-mode-p))
+       (should (eq (key-binding "j") #'meow-prev))
+       (execute-kbd-macro (kbd "C-c n i"))
+       (should (meow-insert-mode-p))
+       (should (eq (key-binding [escape]) #'valsi-terminal-agent-escape))))))
+
 (ert-deftest sls-ui-valsi-agents-open-from-the-apps-map ()
   (should (eq (keymap-lookup sls-apps-map "g") #'valsi-agents)))
 

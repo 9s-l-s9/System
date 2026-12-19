@@ -9,7 +9,7 @@
   ;; modeline-conf styles it to blend with the buffer background.
   (setq modus-buffer-theme-rules
         '(((org-mode markdown-mode gfm-mode) . modus-operandi)
-          ((term-mode eat-mode vterm-mode eshell-mode) . modus-vivendi))
+          ((term-mode eat-mode ghostel-mode vterm-mode eshell-mode) . modus-vivendi))
         modus-buffer-theme-use-overrides nil
         modus-buffer-theme-adapt-cursor-color t
         modus-buffer-theme-include-header-line t
