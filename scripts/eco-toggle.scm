@@ -6,7 +6,7 @@
 ;;;   - screen backlight to 0% (previous level is remembered)
 ;;;   - Bluetooth rfkill-blocked
 ;;;   - Zen and Bitwarden quit (SIGTERM: Zen saves its session, no dialog);
-;;;     they are not restarted, open them again when needed
+;;;     Zen is restarted on leave if it was running, Bitwarden is not
 ;;;   - adb server stopped (it polls USB while e-readers are attached)
 ;;;   - KDE Connect (kdeconnectd + indicator) stopped; restarted on leave
 ;;; Wi-Fi and CPU performance stay untouched: never trade performance for
@@ -25,6 +25,11 @@
 ;;; like eco mode), and the state file would then invert the toggle.
 ;;; KDE Connect is only restarted when the state file says eco mode was on,
 ;;; so the login run does not start a second daemon next to the autostart.
+;;; Zen is only restarted by the toggle itself, never by `off`: a browser
+;;; popping up at login after an eco session ended by reboot is a surprise.
+;;;
+;;; State file: line 1 the saved brightness, line 2 "zen" if Zen was
+;;; running when eco mode started.
 
 (use-modules (ice-9 popen)
              (ice-9 rdelim)
@@ -49,10 +54,28 @@
 ;; (Boox, Fairphone in adb/MTP mode), Rakuten Kobo (Tolino).
 (define charging-usb-pattern "ID (18d1|4173):")
 
+(define (zen-running?)
+  (try "pgrep -x zen >/dev/null 2>&1"))
+
+(define (restart-zen!)
+  "Start Zen detached, after any instance still saving its session exits."
+  ;; Starting while the old process is still shutting down would hit
+  ;; Firefox's "already running" dialog; wait up to 10 s.
+  (let wait ((tries 20))
+    (when (and (> tries 0) (zen-running?))
+      (usleep 500000)
+      (wait (- tries 1))))
+  (unless (zen-running?)
+    (try "setsid zen >/dev/null 2>&1 &")))
+
 (define (enter-eco!)
-  (let ((brightness (system-output "brightnessctl get")))
+  (let ((brightness (system-output "brightnessctl get"))
+        (zen? (zen-running?)))
     (call-with-output-file state-file
-      (lambda (port) (display brightness port))))
+      (lambda (port)
+        (display brightness port)
+        (newline port)
+        (when zen? (display "zen" port) (newline port)))))
   (try "brightnessctl set 0%")
   (try "rfkill block bluetooth 2>/dev/null")
   ;; Guix wraps binaries, so process names are .foo-real: match full lines.
@@ -68,10 +91,22 @@
       (format #t "eco: still charging over USB, unplug: ~a~%" usb)))
   (format #t "eco: on~%"))
 
-(define (leave-eco!)
-  "Restore everything.  Idempotent: safe to run when eco mode is not on."
-  (let ((brightness (false-if-exception
-                     (call-with-input-file state-file read-line))))
+(define (read-state)
+  "Return (BRIGHTNESS . ZEN?) from the state file, or #f if absent."
+  (false-if-exception
+   (call-with-input-file state-file
+     (lambda (port)
+       (let* ((brightness (read-line port))
+              (zen (read-line port)))
+         (cons brightness
+               (and (string? zen) (string=? (string-trim-both zen) "zen"))))))))
+
+(define* (leave-eco! #:key restart-zen?)
+  "Restore everything.  Idempotent: safe to run when eco mode is not on.
+With RESTART-ZEN?, also reopen Zen if eco mode had closed it."
+  (let* ((state (read-state))
+         (brightness (and state (car state)))
+         (zen? (and state (cdr state))))
     (when (file-exists? state-file)
       (try (format #f "brightnessctl set ~a"
                    (if (and (string? brightness)
@@ -81,7 +116,9 @@
       (unless (try "pgrep -f '[k]deconnectd' >/dev/null")
         (try "setsid kdeconnectd >/dev/null 2>&1 &")
         (try "setsid kdeconnect-indicator >/dev/null 2>&1 &"))
-      (delete-file state-file))
+      (delete-file state-file)
+      (when (and restart-zen? zen?)
+        (restart-zen!)))
     ;; Always unblock: the block may have outlived the state file (reboot).
     (try "rfkill unblock bluetooth 2>/dev/null"))
   (format #t "eco: off~%"))
@@ -89,7 +126,7 @@
 (define eco-on? (file-exists? state-file))
 
 (let ((args (cdr (command-line))))
-  (cond ((null? args) (if eco-on? (leave-eco!) (enter-eco!)))
+  (cond ((null? args) (if eco-on? (leave-eco! #:restart-zen? #t) (enter-eco!)))
         ((string=? (car args) "off") (leave-eco!))
         ((string=? (car args) "on") (unless eco-on? (enter-eco!)))
         (else (format (current-error-port) "usage: eco-toggle.scm [on|off]~%")

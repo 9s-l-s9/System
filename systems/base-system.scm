@@ -12,6 +12,7 @@
   #:use-module (gnu services linux)
   #:use-module (gnu services mcron)
   #:use-module (gnu services cups)
+  #:use-module (gnu services ssh)
   #:use-module (gnu packages android)
   #:use-module (gnu packages wm)
   #:use-module (gnu packages cups)
@@ -255,6 +256,17 @@
            (extensions
              (list cups-filters epson-inkjet-printer-escpr hplip-minimal))))
        (service plasma-desktop-service-type)
+
+       ;; SSH server on both hosts, so each can reach the other in either
+       ;; direction (ssh/TRAMP to X1.local or T450s.local via mDNS, see
+       ;; name-service-switch below).  Key-only login: no password guessing
+       ;; over the network, no root login.  Keys come from
+       ;; ~/.ssh/authorized_keys until they are declared here via
+       ;; `authorized-keys'.
+       (service openssh-service-type
+                (openssh-configuration
+                 (password-authentication? #f)
+                 (permit-root-login #f)))
 
        ;; SDDM instead of GDM (removed from %desktop-services below):
        ;; themeable login manager; "custom" is maldives with our wallpaper.

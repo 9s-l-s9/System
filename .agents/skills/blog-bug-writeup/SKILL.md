@@ -22,7 +22,7 @@ Draft the guide while the logs and failed attempts are still available. A useful
   `src/reader/skribe/bug.scm`; shared helpers (`date-line`, `tag-list`,
   `status-badge`, `refs-footer`) are in `src/reader/skribe/common.scm`. Read
   both before writing a post. If this checkout lacks them, follow an existing
-  guide's `(post ...)` format instead; the checked-out source is authoritative.
+  guide's `(document ...)` format instead; the checked-out source is authoritative.
 - An existing post to pattern-match against:
   `skeleton/guides/wacom-tablet-orientation-guix.skr` (short, single-attempt)
   and `skeleton/guides/guix-ci-speedup.skr` (long, multi-attempt with
@@ -31,7 +31,7 @@ Draft the guide while the logs and failed attempts are still available. A useful
 ## Format
 
 ```scheme
-(post
+(document
  :title "Human-readable post title"
  :css "/assets/css/bug.css"
 
